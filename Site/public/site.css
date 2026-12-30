@@ -317,11 +317,8 @@ details a:not(.text-link){color:var(--blue);text-decoration:underline;text-under
 .questions .text-link{margin-top:24px}
 .answers details:first-child{border-top:0}
 #install{scroll-margin-top:44px}
-#install .text-link{margin:14px 0 20px}
 .answers ol{padding-left:1.3em;margin-bottom:22px}
 .answers li{padding-left:3px;margin-bottom:6px}
-code{font:14px/1.6 ui-monospace,monospace;color:var(--ink);background:#edede9;overflow-wrap:anywhere;padding:2px 6px}
-.hash{display:block;padding:11px 13px;user-select:all;border-radius:7px}
 .takeaway{overflow:clip;position:relative;background:linear-gradient(110deg,#fcf9f1,#f4dfbb)}
 .takeaway .wrap{isolation:isolate;position:relative;display:flex;align-items:center;min-height:clamp(430px,40vw,660px)}
 .iris{position:absolute;right:-17%;width:83%;top:-3%;z-index:-1}

@@ -10,19 +10,12 @@ const origin = new URL(process.env.SITE_ORIGIN || "https://framewell-www-james-p
 const github = "https://github.com/perkinsjr/framewell";
 const releaseURL = github + "/releases/tag/v" + release.version;
 const download = github + "/releases/download/v" + release.version + "/Framewell.zip";
-const apple = "https://support.apple.com/en-us/102445";
 const fields = {
-  github, releaseURL, download, apple,
+  github, releaseURL, download,
   origin,
   socialImage: origin + "/assets/social.png",
   version: release.version,
   size: (release.size / 1_000_000).toFixed(1) + " MB",
-  checksum: release.checksum,
-  installLink: release.notarized ? "Apple silicon & Intel · Install guide" : "Not notarized · First launch guide",
-  signing: release.notarized ? "Notarized by Apple" : "Not notarized",
-  installNote: release.notarized
-    ? "Framewell is signed with Developer ID and notarized by Apple. The same download works on Apple silicon and Intel Macs."
-    : 'This build is ad hoc signed and has not been notarized by Apple. macOS may block the first launch. Verify the checksum and only proceed if you trust the source. After trying to open Framewell, follow <a href="' + apple + '">Apple’s instructions for Open Anyway</a> in System Settings → Privacy &amp; Security. Managed Macs may prevent this.',
 };
 const mime = {
   ".html": "text/html; charset=utf-8", ".txt": "text/plain; charset=utf-8",
