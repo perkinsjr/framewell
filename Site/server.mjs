@@ -28,7 +28,7 @@ const mime = {
   ".html": "text/html; charset=utf-8", ".txt": "text/plain; charset=utf-8",
   ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
   ".woff2": "font/woff2", ".svg": "image/svg+xml", ".png": "image/png",
-  ".webp": "image/webp", ".mp4": "video/mp4",
+  ".webp": "image/webp", ".vtt": "text/vtt; charset=utf-8", ".mp4": "video/mp4",
 };
 
 // Everything served here is a public build asset. Request paths never reach the filesystem.

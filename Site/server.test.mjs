@@ -37,6 +37,8 @@ test("all local page assets and the social image are served", async () => {
   assert(html.includes('property="og:url" content="' + canonical.href + '"'));
   assert(html.includes('property="og:image" content="' + canonical.origin + '/assets/social.png"'));
   const paths = new Set(Array.from(html.matchAll(/(?:src|href)="(\/[^"]+)"/g), m => m[1]));
+  const css = await (await get("/site.css")).text();
+  for (const [, path] of css.matchAll(/url\("(\/[^"]+)"\)/g)) paths.add(path);
   paths.add("/assets/social.png");
   assert(paths.size > 8);
   for (const path of paths) {
@@ -44,6 +46,48 @@ test("all local page assets and the social image are served", async () => {
     assert.equal(response.status, 200, path);
     assert(Number(response.headers.get("content-length")) > 0, path);
     assert.equal((await response.arrayBuffer()).byteLength, 0);
+  }
+});
+
+test("the demo is opt-in, with direct playback links and English captions", async () => {
+  const html = await (await get("/")).text();
+  const video = html.match(/<video\b[\s\S]*?<\/video>/)[0];
+  assert.match(video, /controls playsinline preload="none"/);
+  assert.doesNotMatch(video, /autoplay|<source|<video[^>]*\ssrc=/);
+  const path = video.match(/data-src="([^"]+)"/)[1];
+  const film = await get(path, { method: "HEAD" });
+  assert.equal(film.headers.get("content-type"), "video/mp4");
+  assert.equal(film.headers.get("accept-ranges"), "bytes");
+  const starts = Array.from(html.matchAll(/data-time="([\d.]+)"/g), m => Number(m[1]));
+  assert.equal(starts[0], 0);
+  assert(starts.length > 1 && starts.every((t, i) => i === 0 || t > starts[i-1]));
+  const direct = Array.from(html.matchAll(/<a [^>]*data-play(?:="([\d.]+)")? href="([^"]+)"/g));
+  assert.equal(direct.length, 2);
+  for (const [, seconds, href] of direct) {
+    const [file, time] = href.split("#t=");
+    assert.equal(file, path.split("?")[0]);
+    assert.equal(time, seconds);
+    assert(starts.includes(Number(seconds || 0)));
+  }
+  const track = video.match(/<track kind="captions" src="([^"]+)" srclang="en"/)[1];
+  const captions = await get(track);
+  assert.match(captions.headers.get("content-type"), /^text\/vtt/);
+  const vtt = await captions.text();
+  assert.match(vtt, /^WEBVTT/);
+  const ends = Array.from(vtt.matchAll(/--> 00:00:(\d\d\.\d{3})/g), m => Number(m[1]));
+  assert(ends.length >= starts.length);
+  assert(ends.at(-1) > starts.at(-1));
+});
+
+test("the interactive sample stays local and its galleries have matching targets", async () => {
+  const home = await get("/");
+  assert.match(home.headers.get("permissions-policy"), /display-capture=\(\)/);
+  assert.match(home.headers.get("content-security-policy"), /default-src 'self'/);
+  const html = await home.text();
+  const ids = Array.from(html.matchAll(/\sid="([^"]+)"/g), m => m[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const [, target] of html.matchAll(/(?:data-image="|href="#|aria-controls=")([^"]+)"/g)) {
+    assert(ids.includes(target), target);
   }
 });
 

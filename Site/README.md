@@ -1,6 +1,10 @@
 # Framewell website
 
-The landing page uses the Mac app’s screenshots and sample export. All page assets, including the [Inter font](public/assets/inter-license.txt), are served locally. The server uses Node.js 24 and its standard library.
+The landing page lets visitors crop, annotate, and copy a local sample image. It never asks to capture the visitor’s display. If a browser blocks clipboard access, the Copy button downloads the selected area as a PNG.
+
+The [24-second film](public/assets/demo.mp4) combines native Framewell windows, a zoom and cursor export from the app, and staged interactions on a botanical website. It has an original score and [English captions](public/assets/film.vtt). The video loads when a visitor presses play. When replacing the film, update the captions, chapter times, and the direct link to the recording chapter in [index.html](public/index.html).
+
+The server uses Node.js 24 and its standard library. All assets are served locally, including [Inter](public/assets/inter-license.txt) and [Instrument Serif](public/assets/instrument-license.txt).
 
 From this directory, run `node --test server.test.mjs` to check the landing page, release links, and streaming responses. Run `node server.mjs` to serve it on port 8080, or set `PORT` to use another port. The health check is `GET /healthz`.
 
