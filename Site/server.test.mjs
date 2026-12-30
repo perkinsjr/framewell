@@ -23,7 +23,7 @@ test("the homepage, guide and redirect all describe the same release", async () 
   assert(html.includes((release.size / 1_000_000).toFixed(1) + " MB"));
   assert(html.includes("Version " + release.version));
   assert.equal(html.match(/href="#install">Install guide<\/a>/g)?.length, 2);
-  const guide = html.match(/<details id="install">([\s\S]*?)<\/details>/)[1];
+  const guide = html.match(/<div id="install">([\s\S]*?)<\/div>/)[1];
   assert.match(guide, /Framewell\.zip[\s\S]*Applications[\s\S]*menu bar/);
   assert.doesNotMatch(html, /\b(?:signed|signing|notariz\w*|checksum|shasum|sha-?256|[a-f0-9]{64})\b|Developer ID|Open Anyway/i);
   assert.doesNotMatch(html, /\.dmg|eject the disk image/i);
@@ -92,6 +92,14 @@ test("the interactive sample stays local and its galleries have matching targets
   for (const [, target] of html.matchAll(/(?:data-image="|href="#|aria-controls=")([^"]+)"/g)) {
     assert(ids.includes(target), target);
   }
+  const groups = Array.from(html.matchAll(/<div class="tab-list"[^>]*>([\s\S]*?)<\/div>\s*<div class="tab-panels">([\s\S]*?)<\/div>\s*<\/div>/g));
+  assert.equal(groups.length, 3);
+  for (const [, tabs, panels] of groups) {
+    const targets = Array.from(tabs.matchAll(/<a href="#([^"]+)"/g), m => m[1]);
+    assert.deepEqual(targets, Array.from(panels.matchAll(/<div id="([^"]+)"/g), m => m[1]));
+    assert.equal(panels.match(/class="current"/g)?.length, 1);
+  }
+  assert.equal(html.match(/<dt>/g)?.length, 9);
 });
 
 test("conditional requests reuse the same document across encodings", async () => {

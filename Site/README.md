@@ -8,6 +8,18 @@ The server uses Node.js 24 and its standard library. All assets are served local
 
 From this directory, run `node --test server.test.mjs` to check the landing page, release links, and streaming responses. Run `node server.mjs` to serve it on port 8080, or set `PORT` to use another port. The health check is `GET /healthz`.
 
+## Layout checks
+
+[The browser test](tests/layout.mjs) compares the position of controls and the page before and after each interaction. It runs on Chromium and WebKit with desktop, tablet, and phone viewports. From this directory, run the following in the development environment.
+
+```sh
+npm install --no-save --no-package-lock playwright
+npx playwright install chromium webkit
+node tests/layout.mjs
+```
+
+The test starts its own temporary server. Set `BASE_URL` to check a deployment, or `CHROME_PATH` to use an installed Chrome binary. Playwright is only needed for this test.
+
 ## Publishing a release
 
 1. From the repository root on a Mac, use `Tools/release.sh submit`. After notarization, use `Tools/release.sh finish <archive>`. This checks the app inside the ZIP with Gatekeeper and validates the stapled ticket.

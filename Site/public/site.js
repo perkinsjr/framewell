@@ -250,17 +250,6 @@ function setupNavigation() {
   document.addEventListener("focusin", event => {
     if (!event.target.closest(".mast")) toggle(false);
   });
-
-  const sections = new Map([["#shortcuts", $(".key-table")], ["#install", $("#install")]]);
-  function expand(hash) {
-    const section = sections.get(hash);
-    if (section) section.open = true;
-  }
-  for (const link of $$('a[href="#shortcuts"], a[href="#install"]')) {
-    link.addEventListener("click", () => expand(link.hash));
-  }
-  window.addEventListener("hashchange", () => expand(location.hash));
-  expand(location.hash);
 }
 
 function setupShortcuts() {
@@ -281,24 +270,74 @@ function setupShortcuts() {
   }
   previous.addEventListener("click", () => advance(-1));
   next.addEventListener("click", () => advance(1));
-  picker.hidden = false;
 }
 
-function setupGallery(section) {
-  const choices = $$("details[data-image]", section);
-  for (const choice of choices) {
-    const summary = $("summary", choice);
-    summary.setAttribute("aria-controls", choice.dataset.image);
-    summary.addEventListener("click", event => {
-      event.preventDefault();
-      for (const other of choices) {
-        other.open = other === choice;
-        $("#" + other.dataset.image, section).hidden = !other.open;
-      }
-      // The two compact windows and the recording panel open directly.
-      $(".enlarge", section).hidden = choice.dataset.image === "quick" || choice.dataset.image === "choose-source";
-    });
+// Keep the whole group in place while switching tabs, even near the page end.
+function setupTabs(group) {
+  const list = $(".tab-list", group);
+  const tabs = $$("a", list);
+  const gallery = group.closest("[data-gallery]");
+  list.setAttribute("role", "tablist");
+  list.setAttribute("aria-label", list.dataset.label);
+
+  function linkedTab() {
+    return tabs.find(tab => tab.hash === location.hash);
   }
+
+  function select(active) {
+    for (const tab of tabs) {
+      const selected = tab === active;
+      tab.tabIndex = selected ? 0 : -1;
+      tab.setAttribute("aria-selected", String(selected));
+      $(tab.hash, group).classList.toggle("current", selected);
+      if (gallery) $("#" + tab.dataset.image, gallery).classList.toggle("current", selected);
+    }
+    if (gallery && window.HTMLDialogElement?.prototype.showModal) {
+      const image = active.dataset.image;
+      $(".enlarge", gallery).hidden = image === "quick" || image === "choose-source";
+    }
+  }
+
+  function activate(tab) {
+    select(tab);
+    // Keep deep links accurate without a fragment navigation on each click.
+    if (location.hash !== tab.hash && linkedTab()) history.replaceState(history.state, "", tab.hash);
+  }
+
+  tabs.forEach((tab, i) => {
+    const panel = $(tab.hash, group);
+    tab.id = panel.id + "-tab";
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-controls", panel.id);
+    panel.setAttribute("role", "tabpanel");
+    panel.setAttribute("aria-labelledby", tab.id);
+    panel.tabIndex = 0;
+    // External links such as "Install guide" still need the native scroll
+    // and focus behavior. Reveal the answer before navigation starts.
+    for (const link of $$('a[href="' + tab.hash + '"]')) {
+      link.addEventListener("click", event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (link !== tab) return select(tab);
+        event.preventDefault();
+        activate(tab);
+      });
+    }
+    tab.addEventListener("keydown", e => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const positions = {ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: tabs.length - 1, " ": i};
+      if (!Object.hasOwn(positions, e.key)) return;
+      e.preventDefault();
+      const target = tabs[(positions[e.key] + tabs.length) % tabs.length];
+      target.focus({preventScroll: true});
+      activate(target);
+    });
+  });
+
+  select(linkedTab() || tabs.find(tab => $(tab.hash, group).classList.contains("current")));
+  window.addEventListener("hashchange", () => {
+    const target = linkedTab();
+    if (target) select(target);
+  });
 }
 
 function setupDialogs() {
@@ -333,6 +372,7 @@ function setupDialogs() {
     preview.classList.toggle("small", Number(preview.getAttribute("width")) <= 1040);
     contents.replaceChildren(preview);
     viewer.showModal();
+    // A hidden scroll container ignores scrollTo. Reset before the first paint.
     fitToScreen(false);
   }
   for (const link of $$("[data-full]")) follow(link, () => enlarge($("img", link)));
@@ -340,7 +380,7 @@ function setupDialogs() {
     button.hidden = false;
     button.addEventListener("click", () => {
       const panes = button.closest(".panes");
-      enlarge($(".pane:not([hidden]) img, .library-visual > .window img", panes));
+      enlarge($(".pane.current img, .library-visual > .window img", panes));
     });
   }
 
@@ -375,6 +415,6 @@ function setupDialogs() {
 setupStudio();
 setupNavigation();
 setupShortcuts();
-$$("[data-gallery]").forEach(setupGallery);
 setupDialogs();
+$$("[data-tabs]").forEach(setupTabs);
 document.documentElement.classList.add("js");
