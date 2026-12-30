@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Framewell — Screen capture and recording for Mac</title>
+  <meta name="description" content="Capture screenshots, annotate images, and edit screen recordings with zooms and cursor effects. Framewell is a free native Mac app that keeps your files on your Mac.">
+  <meta name="theme-color" content="#f8f7f2">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Framewell — Screen capture for Mac">
+  <meta property="og:description" content="Screenshots, markup, and video editing in a free, native menu bar app. No accounts or uploads.">
+  <meta property="og:image" content="{{socialImage}}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Framewell for Mac with its screenshot annotation tools">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="/assets/icon.png">
+  <link rel="apple-touch-icon" href="/assets/icon.png">
+  <link rel="preload" href="/assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css">
+  <script defer src="/site.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="symbols">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4.5 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5.5 18.5 18.5 5.5m-12 0h12v12"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="capture" viewBox="0 0 24 24"><path d="M8 3.5H6A2.5 2.5 0 0 0 3.5 6v2M16 3.5h2A2.5 2.5 0 0 1 20.5 6v2M8 20.5H6A2.5 2.5 0 0 1 3.5 18v-2m17 0v2a2.5 2.5 0 0 1-2.5 2.5h-2M12 8v8m-4-4h8"/></symbol>
+    <symbol id="pen" viewBox="0 0 24 24"><path d="m4 16-1 5 5-1L20.5 7.5a2.1 2.1 0 0 0 0-3l-1-1a2.1 2.1 0 0 0-3 0L4 16ZM14 6l4 4M4 16l4 4"/></symbol>
+    <symbol id="movie" viewBox="0 0 24 24"><rect x="2.5" y="5" width="13.5" height="14" rx="3"/><path d="m16 10 5.5-3.5v11L16 14"/></symbol>
+    <symbol id="time" viewBox="0 0 24 24"><path d="M3.7 9A8.5 8.5 0 1 1 4 16M3 4v5h5m4-2v5l3 2"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path fill="currentColor" stroke="none" d="M10.4 7.85a.6.6 0 0 0-.9.52v7.26a.6.6 0 0 0 .9.52l5.9-3.63a.61.61 0 0 0 0-1.04Z"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 2.5v13m-5-5 5 5 5-5M4 16v3.2A1.8 1.8 0 0 0 5.8 21h12.4a1.8 1.8 0 0 0 1.8-1.8V16"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .6A11.7 11.7 0 0 0 8.3 23.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.8 0-1.3.4-2.3 1.2-3.2-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.9 0c2.2-1.5 3.2-1.2 3.2-1.2.7 1.6.3 2.8.2 3.1.7.9 1.1 1.9 1.1 3.2 0 4.5-2.7 5.5-5.3 5.8.4.4.8 1.1.8 2.2v3c0 .3.2.7.8.6A11.7 11.7 0 0 0 12 .6Z"/></symbol>
+  </svg>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap">
+    <a class="brand" href="/" aria-label="Framewell home"><img src="/assets/mark.svg" width="52" height="36" alt="">Framewell</a>
+    <nav aria-label="Main">
+      <a class="desktop" href="#features">Features</a>
+      <a class="desktop" href="#shortcuts">Shortcuts</a>
+      <a href="#faq">FAQ</a>
+      <a class="github" href="{{github}}"><svg aria-hidden="true"><use href="#github"/></svg>GitHub<svg class="external" aria-hidden="true"><use href="#out"/></svg></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <section class="hero" aria-labelledby="headline">
+        <h1 id="headline">Screen capture,<br><span>made for Mac.</span></h1>
+        <div class="intro">
+          <p>Take screenshots, mark them up, and edit screen recordings. All in one native app that keeps your files on your Mac.</p>
+          <div class="actions">
+            <a class="button" href="{{download}}"><svg aria-hidden="true"><use href="#download"/></svg>Download for Mac</a>
+            <a class="watch" data-play href="/assets/demo.mp4"><svg aria-hidden="true"><use href="#play"/></svg>Watch demo</a>
+          </div>
+          <div class="specs">Free <i></i> macOS 15+ <i></i> <a href="#install">{{installLink}}</a></div>
+        </div>
+      </section>
+
+      <section id="features" class="showcase" aria-label="Framewell features">
+        <div class="stage" aria-roledescription="carousel" role="region" aria-label="App screenshots">
+          <button class="move prev" aria-label="Previous feature" hidden><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <div class="screens" aria-live="polite">
+            <div class="view" id="markup">
+              <a class="frame" href="/assets/annotate.png" data-full><img src="/assets/annotate.png" fetchpriority="high" alt="Framewell’s image editor with a numbered step, curved arrow, and rectangle around the Add task button." width="2272" height="1528"></a>
+            </div>
+            <div class="view" id="capture-menu" hidden>
+              <div class="duo">
+                <a class="frame" href="/assets/menu.png" data-full><img loading="lazy" src="/assets/menu.png" width="696" height="908" alt="The menu bar commands for area, window, display, scrolling, and timed screenshots."></a>
+                <a class="frame" href="/assets/preview.png" data-full><img loading="lazy" src="/assets/preview.png" width="576" height="450" alt="The draggable screenshot preview with copy, save, pin, text extraction, and annotation tools."></a>
+              </div>
+            </div>
+            <div class="view" id="movies" hidden>
+              <a class="frame" href="/assets/video.png" data-full><img loading="lazy" src="/assets/video.png" width="2420" height="1666" alt="Framewell’s video editor with a zoom focus map, two clips, and a timed title."></a>
+            </div>
+            <div class="view" id="history" hidden>
+              <a class="frame" href="/assets/history.png" data-full><img loading="lazy" src="/assets/history.png" width="2064" height="1468" alt="A local gallery of screenshots and recordings, organized by day with search and filters."></a>
+            </div>
+          </div>
+          <button class="move next" aria-label="Next feature" hidden><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <button class="expand" aria-label="Enlarge screenshot" hidden><svg aria-hidden="true"><use href="#expand"/></svg></button>
+        </div>
+
+        <div class="tabs" aria-label="Choose a feature" role="group">
+          <button aria-controls="markup" aria-pressed="true"><svg aria-hidden="true"><use href="#pen"/></svg>Annotate</button>
+          <button aria-controls="capture-menu" aria-pressed="false"><svg aria-hidden="true"><use href="#capture"/></svg>Capture</button>
+          <button aria-controls="movies" aria-pressed="false"><svg aria-hidden="true"><use href="#movie"/></svg>Video</button>
+          <button aria-controls="history" aria-pressed="false"><svg aria-hidden="true"><use href="#time"/></svg>History</button>
+        </div>
+        <div class="details" aria-live="polite">
+          <article><h2>Point out the details.</h2><p>Draw an arrow, add numbered steps, or hide a name with a solid redaction. Copy the finished image or save an editable project.</p></article>
+          <article hidden><h2>Grab exactly what you need.</h2><p>Capture a window, select an area, or scroll through a long document. Framewell copies the image and gives you a preview to drag straight into another app.</p></article>
+          <article hidden><h2>Show each click.</h2><p>Trim clips, zoom in on a click, and adjust the cursor after recording. Add audio and titles, then export an MP4 or looping GIF.</p></article>
+          <article hidden><h2>Find yesterday’s screenshot.</h2><p>Search by name, date, or dimensions. Your history lives on this Mac for seven days by default. Save files separately to keep them longer.</p></article>
+        </div>
+      </section>
+    </div>
+
+    <div class="band" id="shortcuts">
+      <section class="wrap split">
+        <div>
+          <h2>At your fingertips.</h2>
+          <p>Click the overlapping frames in the menu bar or use a shortcut. Your existing macOS screenshot shortcuts stay as they are.</p>
+          <button class="text-link key-list-button" aria-expanded="false" aria-controls="shortcuts-list"><span>See all nine shortcuts</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <a class="text-link fallback" href="{{github}}#shortcuts">See all nine shortcuts <svg aria-hidden="true"><use href="#out"/></svg></a>
+        </div>
+        <dl class="keys" id="shortcuts-list">
+          <div><dt>Capture area</dt><dd aria-label="Control Option 1"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>1</kbd></dd></div>
+          <div><dt>Capture window</dt><dd aria-label="Control Option 2"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>2</kbd></dd></div>
+          <div class="extra-key" hidden><dt>Capture display</dt><dd aria-label="Control Option 3"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>3</kbd></dd></div>
+          <div><dt>Scrolling capture</dt><dd aria-label="Control Option 4"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>4</kbd></dd></div>
+          <div><dt>Record screen</dt><dd aria-label="Control Option 5"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>5</kbd></dd></div>
+          <div class="extra-key" hidden><dt>Copy text or QR code</dt><dd aria-label="Control Option 6"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>6</kbd></dd></div>
+          <div><dt>Capture history</dt><dd aria-label="Control Option 7"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>7</kbd></dd></div>
+          <div class="extra-key" hidden><dt>Repeat last area</dt><dd aria-label="Control Option 8"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>8</kbd></dd></div>
+          <div class="extra-key" hidden><dt>Timed capture</dt><dd aria-label="Control Option 9"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>9</kbd></dd></div>
+        </dl>
+      </section>
+    </div>
+
+    <section class="wrap split" id="faq">
+      <div class="faq-figure"><h2>Questions?</h2><img alt="" width="330" height="205" src="/assets/fan.svg" loading="lazy"></div>
+      <div class="questions">
+        <details><summary>Does Framewell upload my captures?</summary><p>No. Captures, edits, and text recognition stay on your Mac. Framewell has no account or cloud service. Your Mac’s Universal Clipboard and synced folders follow your own system settings.</p></details>
+        <details><summary>Is it free?</summary><p>Yes. The Mac download includes all capture and editing tools. There’s no subscription or sign-in. You can <a href="{{github}}">inspect the source on GitHub</a>.</p></details>
+        <details><summary>What can I record?</summary><p>Record a selected area, a window, or a display. Microphone and Mac audio are optional and off by default. You can pause and resume, combine local video clips, and add zooms and cursor effects.</p></details>
+        <details><summary>Which permissions does it need?</summary><p>Allow Screen &amp; System Audio Recording to capture other apps. Framewell asks for microphone access only if you turn it on. You can open existing files or try the sample without recording permission.</p></details>
+        <details><summary>How long are my files kept?</summary><p>Local history keeps the originals and edits for seven days by default. You can change that in Settings. Save a project outside history to keep it. For private details, use solid redaction and share a flattened copy or export. Editable projects contain the originals.</p></details>
+        <details><summary>Which Macs can run it?</summary><p>Framewell requires macOS 15 or later on Apple silicon or Intel. The same disk image works on both. <a href="#install">See installation steps</a>.</p></details>
+      </div>
+    </section>
+
+    <section aria-labelledby="install-title" id="install" class="wrap split">
+      <div>
+        <h2 id="install-title"><img src="/assets/icon.png" alt="" width="72" height="72" loading="lazy">Get Framewell.</h2>
+        <div class="actions"><a class="button" href="{{download}}"><svg aria-hidden="true"><use href="#download"/></svg>Download for Mac</a></div>
+        <div class="specs"><a href="{{releaseURL}}">Version {{version}}</a> <i></i> {{size}} <i></i> {{signing}}</div>
+      </div>
+      <div class="guide">
+        <ol>
+          <li>Open <strong>Framewell.dmg</strong> and drag Framewell to Applications.</li>
+          <li>Eject the disk image and open Framewell from Applications.</li>
+          <li>Choose <strong>Try sample</strong> or allow screen recording to start capturing.</li>
+        </ol>
+        <p class="trust">{{installNote}}</p>
+        <details class="verify">
+          <summary>Verify the download</summary>
+          <p>In Terminal, run <code>shasum -a 256 ~/Downloads/Framewell.dmg</code> and compare the result with this SHA-256 checksum.</p>
+          <code class="hash">{{checksum}}</code>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="#" aria-label="Framewell, back to top"><img src="/assets/mark.svg" width="46" height="30" alt="">Framewell</a>
+    <nav aria-label="Footer"><a href="{{releaseURL}}">Release notes</a><a href="{{github}}/issues">Support</a><a href="{{github}}">GitHub <svg aria-hidden="true" class="external"><use href="#out"/></svg></a></nav>
+  </footer>
+
+  <dialog id="viewer" aria-label="Framewell screenshot">
+    <button class="close" aria-label="Close preview" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <div class="contents"></div>
+  </dialog>
+  <dialog id="demo" aria-label="Video demonstration of a Framewell export">
+    <button class="close" aria-label="Close demo" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <video controls playsinline muted preload="none" src="/assets/demo.mp4" aria-label="Silent walkthrough of a checklist with automatic zooms, a caption, and cursor highlights."></video>
+    <div class="film-caption"><span>Sample export</span><a href="{{github}}/tree/main/Docs/Examples/Walkthrough.framewell">View editable project ↗</a></div>
+  </dialog>
+</body>
+</html>

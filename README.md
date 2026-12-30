@@ -2,13 +2,15 @@
 
 A native macOS menu-bar app for screenshots, scrolling captures and screen recording. Annotate an image, edit a recording, or export a GIF. Captures and projects stay on your Mac. There’s no account, analytics, upload service or webcam capture.
 
-[Download for Mac](https://github.com/perkinsjr/framewell/releases/latest) · [Try the sample video](Docs/Examples/Walkthrough.mp4) · [Report an issue](https://github.com/perkinsjr/framewell/issues)
+[Download for Mac](https://github.com/perkinsjr/framewell/releases/latest/download/Framewell.dmg) · [Try the sample video](Docs/Examples/Walkthrough.mp4) · [Report an issue](https://github.com/perkinsjr/framewell/issues)
 
 ![Framewell screenshot editor showing a curved arrow, numbered step and outline](Docs/Previews/Window-Markup.png)
 
 ## Install
 
 Framewell requires **macOS 15 or later**. The universal build supports Apple silicon and Intel Macs.
+
+**First launch on macOS** — Framewell 1.2.1 is ad hoc signed and has not been notarized by Apple. If macOS blocks the first launch, proceed only if you trust the download. Verify the checksum with `shasum -a 256 ~/Downloads/Framewell.dmg` and compare it with the release notes. After trying to open the app, follow [Apple’s instructions for Open Anyway](https://support.apple.com/en-us/102445) in **System Settings → Privacy & Security**. Managed Macs may restrict this option.
 
 1. Download **Framewell.dmg** from the [latest release](https://github.com/perkinsjr/framewell/releases/latest). Check the release notes for signing information and the SHA-256 checksum.
 2. Open the disk image, drag Framewell to Applications and eject the disk image. If you’re upgrading, quit Framewell before replacing it.
@@ -116,6 +118,8 @@ open dist/Framewell.app
 ```
 
 Quit any running copy first. To install a locally built version in Applications, run `Tools/install.sh`. The local build script selects an available Apple Development identity and falls back to ad hoc signing. Use `SIGN_IDENTITY=-` for an explicitly ad hoc build. A change in signature or install location can cause macOS to request capture permission again.
+
+To create a universal disk image and SHA-256 file in `dist/public`, run `Tools/package.sh`. It uses ad hoc signing by default. For a notarized release, set `SIGN_IDENTITY` to a Developer ID Application identity and `NOTARY_PROFILE` to a stored notarytool Keychain profile. The script submits, staples and validates the disk image before publishing it to the output folder. See [the website guide](Site/README.md) for updating the download on the landing page.
 
 The [app icon](Tools/Icon.swift), [frame outlines](Sources/Framewell/Support/Identity.swift) and [canvas patterns](Sources/Framewell/Support/Style.swift) are drawn locally. The bundle includes an editable sample project and the original backgrounds for compatibility with older projects.
 

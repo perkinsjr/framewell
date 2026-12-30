@@ -57,16 +57,33 @@ enum Bitmap {
     }
 
     static func text(in image: CGImage) throws -> String {
-        let words = VNRecognizeTextRequest()
-        words.recognitionLevel = .accurate
-        words.automaticallyDetectsLanguage = true
-        words.usesLanguageCorrection = true
+        let handler = VNImageRequestHandler(cgImage: image, options: [:])
+        func recognize(_ level: VNRequestTextRecognitionLevel) throws -> [String] {
+            let words = VNRecognizeTextRequest()
+            words.recognitionLevel = level
+            words.automaticallyDetectsLanguage = true
+            words.usesLanguageCorrection = true
+            try handler.perform([words])
+            return (words.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+        }
+
+        // Some Vision configurations cannot load the accurate recognition model.
+        // A failed text request must not discard a readable barcode or vice versa.
+        var lines: [String]
+        do {
+            lines = try recognize(.accurate)
+        } catch {
+            lines = (try? recognize(.fast)) ?? []
+        }
         let code = VNDetectBarcodesRequest()
         code.symbologies = [.qr, .aztec, .dataMatrix]
-        try VNImageRequestHandler(cgImage: image, options: [:]).perform([words, code])
-        var lines = (words.results ?? []).compactMap { $0.topCandidates(1).first?.string }
-        for value in (code.results ?? []).compactMap(\.payloadStringValue) where !lines.contains(value) {
-            lines.append(value)
+        do {
+            try handler.perform([code])
+            for value in (code.results ?? []).compactMap(\.payloadStringValue) where !lines.contains(value) {
+                lines.append(value)
+            }
+        } catch {
+            if lines.isEmpty { throw error }
         }
         guard !lines.isEmpty else { throw UserFailure("No readable text or QR code was found. Try selecting a larger area.") }
         return lines.joined(separator: "\n")
