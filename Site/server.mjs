@@ -6,13 +6,15 @@ import { brotliCompressSync, gzipSync } from "node:zlib";
 import release from "./release.json" with { type: "json" };
 
 const port = Number(process.env.PORT || 8080);
+const origin = new URL(process.env.SITE_ORIGIN || "https://framewell-www-james-projects.unkey.app").origin;
 const github = "https://github.com/perkinsjr/framewell";
 const releaseURL = github + "/releases/tag/v" + release.version;
 const download = github + "/releases/download/v" + release.version + "/Framewell.dmg";
 const apple = "https://support.apple.com/en-us/102445";
 const fields = {
   github, releaseURL, download, apple,
-  socialImage: "https://raw.githubusercontent.com/perkinsjr/framewell/main/Site/public/assets/social.png",
+  origin,
+  socialImage: origin + "/assets/social.png",
   version: release.version,
   size: (release.size / 1_000_000).toFixed(1) + " MB",
   checksum: release.checksum,

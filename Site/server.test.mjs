@@ -32,6 +32,10 @@ test("the homepage, guide and redirect all describe the same release", async () 
 
 test("all local page assets and the social image are served", async () => {
   const html = await (await get("/")).text();
+  const canonical = new URL(html.match(/rel="canonical" href="([^"]+)"/)[1]);
+  assert.equal(canonical.pathname, "/");
+  assert(html.includes('property="og:url" content="' + canonical.href + '"'));
+  assert(html.includes('property="og:image" content="' + canonical.origin + '/assets/social.png"'));
   const paths = new Set(Array.from(html.matchAll(/(?:src|href)="(\/[^"]+)"/g), m => m[1]));
   paths.add("/assets/social.png");
   assert(paths.size > 8);

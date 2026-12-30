@@ -2,7 +2,7 @@
 
 A native macOS menu-bar app for screenshots, scrolling captures and screen recording. Annotate an image, edit a recording, or export a GIF. Captures and projects stay on your Mac. There’s no account, analytics, upload service or webcam capture.
 
-[Download for Mac](https://github.com/perkinsjr/framewell/releases/latest/download/Framewell.dmg) · [Try the sample video](Docs/Examples/Walkthrough.mp4) · [Report an issue](https://github.com/perkinsjr/framewell/issues)
+[Download for Mac](https://github.com/perkinsjr/framewell/releases/latest/download/Framewell.dmg) · [Website](https://framewell-www-james-projects.unkey.app/) · [Watch the demo](https://framewell-www-james-projects.unkey.app/assets/demo.mp4) · [Report an issue](https://github.com/perkinsjr/framewell/issues)
 
 ![Framewell screenshot editor showing a curved arrow, numbered step and outline](Docs/Previews/Window-Markup.png)
 

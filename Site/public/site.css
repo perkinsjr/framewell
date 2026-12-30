@@ -89,6 +89,7 @@ section[id],div[id] {scroll-margin-top: 18px}
 .expand {bottom: 14px;right: 14px;width: 38px;height: 38px;background: #0a229344}
 .expand svg {width: 19px;height: 19px}
 .move:hover,.expand:hover {background: var(--paper);color: var(--brand)}
+html:not(.js) .tabs {display: none}
 .tabs {display: grid;grid-template-columns: repeat(4,1fr);margin-top: 8px;border-bottom: 1px solid var(--line)}
 .tabs button {position: relative;justify-content: center;gap: 10px;height: 76px;letter-spacing: -.032em;font-weight: 560;font-size: 18px}
 .tabs button::after {content: "";height: 3px;position: absolute;left: 0;right: 0;bottom: -1px;background: transparent}
