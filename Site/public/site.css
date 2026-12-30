@@ -336,7 +336,8 @@ footer nav svg{margin-left:4px;width:15px;height:15px}
 /* The movie loads only after a deliberate click. */
 body:has(dialog[open]){overflow:hidden}
 dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:96dvh;overflow:visible;color:white}
-dialog::backdrop{background:#0d101be0;backdrop-filter:blur(7px)}
+/* Avoid re-blurring the viewport on every frame of 60 fps playback. */
+dialog::backdrop{background:#0d101bf2}
 dialog[open]{animation:arrive .22s ease-out}
 dialog .close{position:absolute;right:-1px;top:-52px;background:#ffffff1f;color:white;width:40px;height:40px;z-index:2}
 dialog .close:hover{background:#ffffff38}
