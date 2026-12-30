@@ -89,7 +89,6 @@ PY
     ditto -c -k --sequesterRsrc --keepParent "$app" "$work/Framewell.zip"
     ditto -x -k "$work/Framewell.zip" "$work/Unpacked"
     app="$work/Unpacked/Framewell.app"
-    xcrun lipo "$app/Contents/MacOS/Framewell" -verify_arch arm64 x86_64
     test ! -e "$app/Contents/embedded.provisionprofile"
     for dir in Design Scenery; do
       diff -qr "Resources/$dir" "$app/Contents/Resources/$dir"
@@ -101,6 +100,7 @@ PY
     codesign --verify --deep --strict --all-architectures "$app"
     team="$(plutil -extract ApplicationProperties.Team raw "$archive/Info.plist")"
     for arch in arm64 x86_64; do
+      xcrun lipo "$app/Contents/MacOS/Framewell" -verify_arch "$arch"
       info="$(codesign -dvvv --arch "$arch" "$app" 2>&1)"
       grep -q "^TeamIdentifier=$team$" <<< "$info"
       grep -q '^Authority=Developer ID Application:' <<< "$info"

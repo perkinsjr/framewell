@@ -11,7 +11,7 @@ after(() => new Promise(resolve => server.close(resolve)));
 const get = (path, options) => fetch("http://127.0.0.1:" + server.address().port + path, {
   redirect: "manual", ...options
 });
-const file = "https://github.com/perkinsjr/framewell/releases/download/v" + release.version + "/Framewell.dmg";
+const file = "https://github.com/perkinsjr/framewell/releases/download/v" + release.version + "/Framewell.zip";
 
 test("the homepage, guide and redirect all describe the same release", async () => {
   const home = await get("/?ref=readme");
@@ -24,6 +24,10 @@ test("the homepage, guide and redirect all describe the same release", async () 
   assert(html.includes(release.checksum));
   assert(html.includes((release.size / 1_000_000).toFixed(1) + " MB"));
   assert.equal(html.includes("Not notarized"), !release.notarized);
+  assert.equal(html.includes("signed with Developer ID and notarized by Apple"), release.notarized);
+  assert.match(html, /shasum -a 256 ~\/Downloads\/Framewell\.zip/);
+  assert.doesNotMatch(html, /\.dmg|eject the disk image/i);
+  if (release.notarized) assert.doesNotMatch(html, /Open Anyway|ad hoc signed/i);
   const link = await get("/download");
   assert.equal(link.status, 302);
   assert.equal(link.headers.get("location"), file);

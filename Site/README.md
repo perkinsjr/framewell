@@ -10,9 +10,9 @@ From this directory, run `node --test server.test.mjs` to check the landing page
 
 ## Publishing a release
 
-1. Build on a Mac with `Tools/package.sh` from the repository root. Mount the image and verify the application before distributing it.
-2. Publish `Framewell.dmg` and `Framewell.dmg.sha256` as release assets for the matching Git tag, such as `v1.2.1`.
-3. Update [release.json](release.json) with the version without the leading v, exact byte size, and SHA-256 of the published disk image. Set `notarized` to true only after successful Apple notarization and ticket validation.
+1. From the repository root on a Mac, use `Tools/release.sh submit`. After notarization, use `Tools/release.sh finish <archive>`. This checks the app inside the ZIP with Gatekeeper and validates the stapled ticket.
+2. Publish `Framewell.zip` and `Framewell.zip.sha256` as release assets for the matching Git tag, such as `v1.3.0`.
+3. Update [release.json](release.json) with the version without the leading v, exact byte size, and SHA-256 of the published ZIP. Set `notarized` to true only after successful Apple notarization and ticket validation.
 4. Push the change to `main`. Unkey builds the [Dockerfile](Dockerfile) with `Site` as the build context and deploys the site. Verify that `/download` redirects to that release and the downloaded file matches the published checksum.
 
 The Mac application runs without this site. The website has no database, API credentials or upload endpoints.
