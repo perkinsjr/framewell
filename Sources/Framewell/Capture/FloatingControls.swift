@@ -11,8 +11,8 @@ struct NoticeBanner: View {
                 .fixedSize(horizontal: false, vertical: true)
         }.padding(.horizontal, 17).frame(maxWidth: 470, minHeight: 39)
             .fixedSize(horizontal: true, vertical: true)
-            .background(Ink(0x171719, alpha: 0.97).color, in: RoundedRectangle(cornerRadius: 9))
-            .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(.white.opacity(0.2), lineWidth: 0.8))
+            .background(Color.midnight.opacity(0.97), in: RoundedRectangle(cornerRadius: 15))
+            .overlay(RoundedRectangle(cornerRadius: 15).strokeBorder(.white.opacity(0.2), lineWidth: 0.8))
     }
 }
 
@@ -58,20 +58,19 @@ struct RecordingBar: View {
             Spacer(minLength: 0)
             Button(action: toggle) {
                 Image(systemName: paused ? "play.fill" : "pause.fill").font(.system(size: 12, weight: .semibold))
-                    .frame(width: 30, height: 30).background(.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 6))
+                    .frame(width: 30, height: 30).background(.white.opacity(0.12), in: Capsule(style: .circular))
             }.buttonStyle(.plain).help(paused ? "Resume" : "Pause").disabled(!active).accessibilityLabel(paused ? "Resume" : "Pause")
             Button(action: stop) {
                 HStack(spacing: 5) {
                     Image(systemName: "stop.fill").font(.system(size: 10, weight: .semibold))
                     Text("Stop").font(.system(size: 12, weight: .semibold)).lineLimit(1).fixedSize()
                 }.padding(.horizontal, 11).frame(height: 30)
-                    .background(Ink(0xCC3324).color, in: RoundedRectangle(cornerRadius: 6))
-
+                    .background(Color(rgb: 0xC73224), in: Capsule(style: .circular))
             }.buttonStyle(.plain).fixedSize().disabled(!active)
         }.padding(.leading, 14).padding(.trailing, 10).foregroundStyle(.white)
             .frame(width: Self.size.width, height: Self.size.height)
-            .background(Ink(0x171719, alpha: 0.97).color, in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).inset(by: 0.8).strokeBorder(.white.opacity(0.17), lineWidth: 0.7).allowsHitTesting(false))
+            .background(Color.midnight.opacity(0.97), in: Capsule(style: .circular))
+            .overlay(Capsule(style: .circular).inset(by: 0.8).strokeBorder(.white.opacity(0.17), lineWidth: 0.7).allowsHitTesting(false))
     }
 }
 
@@ -106,7 +105,7 @@ struct ScrollingBar: View {
         }.padding(.leading, 14).padding(.trailing, 9)
             .frame(width: Self.size.width, height: Self.size.height)
             .foregroundStyle(Color.ink)
-            .background(Color.panel, in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.rule, lineWidth: 0.9).allowsHitTesting(false))
+            .background(Color.panel, in: RoundedRectangle(cornerRadius: 19))
+            .overlay(RoundedRectangle(cornerRadius: 19).strokeBorder(Color.rule, lineWidth: 0.9).allowsHitTesting(false))
     }
 }

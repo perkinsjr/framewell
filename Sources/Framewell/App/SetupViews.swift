@@ -42,43 +42,98 @@ struct SettingsView: View {
         _page = State(initialValue: startingPage)
     }
 
-    static let size = CGSize(width: 608, height: 705)
+    static let size = CGSize(width: 756, height: 696)
     @Environment(\.accessibilityReduceMotion) private var reduce
     private let pages = [("General", "gearshape"), ("Shortcuts", "keyboard"), ("Recording", "record.circle"), ("Privacy", "hand.raised")]
 
     var body: some View {
-        VStack(spacing: 0) {
-            VStack(spacing: 0) {
-                HStack {
-                    Text("Settings").font(.indexHeading(32)).tracking(-1.2).accessibilityAddTraits(.isHeader)
-                    Spacer()
-                    FrameFan(count: 7).frame(width: 74, height: 48)
-                }.frame(height: 69)
-                Rule()
-                IndexStrip(selection: $page, items: Array(pages.indices), height: 40, name: { pages[$0].0 }) { index in
-                    IconGroupLabel(symbol: pages[index].1, title: pages[index].0, size: 14)
-                        .font(.system(size: 13, weight: .medium)).tracking(-0.16)
+        GeometryReader { proxy in
+            let compact = proxy.size.width < 680
+            HStack(spacing: 0) {
+                if !compact {
+                    sidebar
+                    Hairline(vertical: true).ignoresSafeArea(.container, edges: .top)
                 }
-                Rule()
-            }.padding(.horizontal, 27).frame(maxWidth: 664)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 21) {
-                    switch page {
-                    case 1: shortcuts
-                    case 2: recording
-                    case 3: privacy
-                    default: general
+                VStack(spacing: 0) {
+                    if compact {
+                        IndexStrip(selection: $page, items: Array(pages.indices), height: 40, name: { pages[$0].0 }) { index in
+                            IconGroupLabel(symbol: pages[index].1, title: pages[index].0)
+                                .font(.system(size: 12.5, weight: .medium)).tracking(-0.16)
+                        }.padding(.horizontal, 18).padding(.vertical, 6)
                     }
-                }.frame(maxWidth: 610).padding(.horizontal, 27).padding(.top, 11).padding(.bottom, 18)
-                    .frame(maxWidth: .infinity)
-            }.id(page)
-        }.foregroundStyle(Color.ink).background(Color.panel)
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 16) {
+                            heading
+                            switch page {
+                            case 1: shortcuts
+                            case 2: recording
+                            case 3: privacy
+                            default: general
+                            }
+                        }.frame(maxWidth: 610).padding(.horizontal, compact ? 18 : 25)
+                            .padding(.top, 9).padding(.bottom, 20)
+                            .frame(maxWidth: .infinity)
+                    }.id(page)
+                }
+            }
+        }.foregroundStyle(Color.ink).background(Color.panel.ignoresSafeArea(.container, edges: .top))
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
                 permissions.refresh()
                 launch = SMAppService.mainApp.status == .enabled
             }.onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in stopWaiting() }
             .onChange(of: page) { stopWaiting() }
             .onDisappear { stopWaiting() }
+    }
+
+    private var sidebar: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            BrandLockup(size: 19).padding(.leading, 5).frame(height: 64)
+            ForEach(pages.indices, id: \.self) { index in
+                let selected = index == page
+                Button { page = index } label: {
+                    HStack(spacing: 11) {
+                        Image(systemName: pages[index].1).font(.system(size: 15, weight: .medium))
+                            .frame(width: 20).foregroundStyle(selected ? Color.white : Color.brand)
+                        Text(pages[index].0).font(.system(size: 14, weight: .medium)).tracking(-0.2)
+                            .foregroundStyle(selected ? Color.white : Color.ink)
+                        Spacer()
+                    }.padding(.horizontal, 12).frame(height: 38)
+                        .background(selected ? Color.cobalt : .clear, in: RoundedRectangle(cornerRadius: 11))
+                }.buttonStyle(RowStyle(radius: 11)).accessibilityAddTraits(selected ? .isSelected : [])
+            }
+            Spacer(minLength: 0)
+        }.padding(.horizontal, 13).frame(width: 183)
+            .background(alignment: .bottom) {
+                GeometryReader { proxy in
+                    let height = max(0, min(proxy.size.height - 200, 310))
+                    let paper = Color.adaptive(0xF6F3EC, 0x1E2330)
+                    VStack(spacing: 0) {
+                        Spacer(minLength: 0)
+                        BotanicalImage(flower: .iris)
+                            .frame(height: height)
+                            .mask(LinearGradient(stops: [.init(color: .clear, location: 0),
+                                                          .init(color: .black, location: 0.53)],
+                                                 startPoint: .top, endPoint: .bottom))
+                    }.background(paper)
+                }.ignoresSafeArea(.container, edges: .top)
+            }
+    }
+
+    private var heading: some View {
+        HStack {
+            switch page {
+            case 1:
+                DisplayHeading(lead: "Capture", accent: "shortcuts", size: 30)
+                Spacer()
+                Button("Restore defaults") {
+                    stopWaiting()
+                    settings.value.shortcuts.removeAll()
+                }.buttonStyle(SoftButtonStyle(height: 29))
+            case 2: DisplayHeading(lead: "Screen", accent: "recording", size: 30)
+            case 3: DisplayHeading(lead: "Privacy", accent: "& access", size: 30)
+            default: DisplayHeading(lead: "General", accent: "settings", size: 30)
+            }
+        }.frame(height: 46)
     }
 
     private var general: some View {
@@ -145,14 +200,6 @@ struct SettingsView: View {
 
     private var shortcuts: some View {
         VStack(alignment: .leading, spacing: 13) {
-            HStack {
-                Text("Capture shortcuts").font(.indexHeading(19)).tracking(-0.45)
-                Spacer()
-                Button("Restore defaults") {
-                    stopWaiting()
-                    settings.value.shortcuts.removeAll()
-                }.buttonStyle(SoftButtonStyle(height: 28))
-            }
             PreferencesGroup(height: 45) {
                 ForEach(CaptureAction.allCases) { action in
                     let binding = settings.value.shortcut(action)
@@ -238,7 +285,7 @@ struct SettingsView: View {
 
     private var recording: some View {
         VStack(alignment: .leading, spacing: 16) {
-            SourcePicker(source: $settings.value.record.source).padding(.top, 6)
+            SourcePicker(source: $settings.value.record.source)
             PreferencesGroup(height: 37) {
                 PreferenceChoice(title: "Longest edge", icon: "arrow.up.left.and.arrow.down.right") {
                     ChoiceMenu(title: "Maximum recording size", choice: $settings.value.record.maxSize, options: [1280, 1920, 2560, 3840], compact: true) { "\($0) px" }
@@ -336,9 +383,8 @@ private struct PreferencesGroup<Rows: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let title {
-                Text(title).font(.indexHeading(19)).tracking(-0.54)
-                    .accessibilityAddTraits(.isHeader).padding(.bottom, 7)
-                Rule(weight: 1)
+                Text(title).font(.indexHeading(17)).tracking(-0.53)
+                    .accessibilityAddTraits(.isHeader).padding(.bottom, 9).padding(.leading, 2)
             }
             VStack(spacing: 0) {
                 Group(subviews: rows()) { views in
@@ -347,8 +393,7 @@ private struct PreferencesGroup<Rows: View>: View {
                         view.frame(minHeight: height)
                     }
                 }
-            }
-            Hairline()
+            }.padding(.horizontal, 15).padding(.vertical, 3).controlSurface()
         }
     }
 }
@@ -358,7 +403,8 @@ private struct CornerPicker: View {
     @Environment(\.accessibilityReduceMotion) private var reduce
     @Namespace private var position
     var body: some View {
-        Backdrop()
+        BotanicalImage()
+            .overlay(Color.midnight.opacity(0.13))
             .overlay {
                 VStack(spacing: 0) {
                     ForEach([true, false], id: \.self) { top in
@@ -369,7 +415,7 @@ private struct CornerPicker: View {
                                     Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
                                         .overlay(alignment: Alignment(horizontal: right ? .trailing : .leading, vertical: top ? .top : .bottom)) {
                                             if candidate == corner {
-                                                Backdrop(preset: .vermilion)
+                                                BotanicalImage(flower: .iris)
                                                     .frame(width: 27, height: 17).clipShape(RoundedRectangle(cornerRadius: 2))
                                                     .padding(2).padding(.bottom, 4)
                                                     .background(.white, in: RoundedRectangle(cornerRadius: 4))
@@ -377,7 +423,7 @@ private struct CornerPicker: View {
                                                     .matchedGeometryEffect(id: "preview", in: position).padding(5)
                                             } else {
                                                 RoundedRectangle(cornerRadius: 3).stroke(.white.opacity(0.87), lineWidth: 1)
-                                                    .frame(width: 18, height: 12).padding(6)
+                                                    .frame(width: 18, height: 12).shadow(color: .black.opacity(0.45), radius: 1).padding(6)
                                             }
                                         }.contentShape(Rectangle())
                                 }.buttonStyle(.plain).help(candidate.rawValue).accessibilityLabel(candidate.rawValue)

@@ -34,41 +34,38 @@ struct CapturePanel: View {
     private var repeatAvailable: Bool { navigation.actions.contains(.repeatArea) }
 
     static func size(canRepeat: Bool) -> CGSize {
-        CGSize(width: 348, height: canRepeat ? 454 : 416)
+        CGSize(width: 360, height: canRepeat ? 488 : 450)
     }
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
-                FrameFan(count: 4).frame(width: 35, height: 25).padding(.trailing, 13)
-                Wordmark(size: 21)
+                BrandLockup()
                 Spacer()
                 ToolIcon(hotkeys.conflicts.isEmpty ? "gearshape" : "exclamationmark.triangle", "Settings…") { perform(.settings) }
                 more
-            }.padding(.leading, 3).frame(height: 54)
-            Rule(weight: 1.3)
+            }.padding(.leading, 6).padding(.trailing, 3).frame(height: 58)
             ForEach(navigation.actions) { action in
+                if action == .scroll || action == .history {
+                    Hairline().padding(.horizontal, 10).frame(height: 13)
+                }
                 command(action)
-                if action == .history { Rule(weight: 1.3) }
-                else { Color.rule.frame(height: 0.6) }
             }
+            Spacer(minLength: 0)
+            Hairline().padding(.horizontal, 10)
             HStack(spacing: 0) {
                 if hasLast {
-                    footer("Edit last", .edit)
-                    separator
-                    footer("Preview", .preview)
+                    footer("Edit last", "pencil.tip", .edit)
+                    footer("Preview", "eye", .preview)
                 } else {
-                    footer("Edit clipboard", .clipboard)
+                    footer("Edit clipboard", "doc.on.clipboard", .clipboard)
                 }
-                separator
-                footer("Open…", .open)
-            }.frame(maxHeight: .infinity)
-        }.padding(.horizontal, 16)
+                footer("Open…", "folder", .open)
+            }.frame(height: 54)
+        }.padding(.horizontal, 10)
             .frame(width: Self.size(canRepeat: repeatAvailable).width, height: Self.size(canRepeat: repeatAvailable).height)
             .foregroundStyle(Color.ink).background(Color.panel)
     }
-
-    private var separator: some View { Color.ink.opacity(0.25).frame(width: 0.7, height: 14) }
 
     private var more: some View {
         Menu {
@@ -91,9 +88,9 @@ struct CapturePanel: View {
     private func command(_ action: CaptureAction) -> some View {
         let active = navigation.selected == action
         return Button { perform(.capture(action)) } label: {
-            HStack(spacing: 13) {
+            HStack(spacing: 12) {
                 Image(systemName: action.icon).font(.system(size: 14, weight: .medium))
-                    .frame(width: 19).foregroundStyle(active ? Color.white : Color.brand)
+                    .frame(width: 19).foregroundStyle(active ? Color.white : action == .recording ? Color.ember : Color.brand)
                 Text(action.label).font(.system(size: 14, weight: .medium)).tracking(-0.18).lineLimit(1)
                 if action == .delayed {
                     Text("\(settings.value.timer)s").font(.system(size: 11, weight: .medium, design: .monospaced)).opacity(0.78)
@@ -103,12 +100,12 @@ struct CapturePanel: View {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundStyle(active ? Color.white : Color.ember)
                         .help("Choose a different shortcut in Settings")
-                } else {
-                    IndexShortcut(shortcut: settings.value.shortcut(action)).opacity(active ? 1 : 0.66)
+                } else if settings.value.shortcut(action).enabled {
+                    KeyCaps(shortcut: settings.value.shortcut(action), compact: true)
                 }
-            }.padding(.horizontal, 9).frame(height: 37)
+            }.padding(.horizontal, 11).frame(height: 38)
                 .foregroundStyle(active ? Color.white : Color.ink)
-                .background(active ? Color.cobalt : .clear)
+                .background(active ? Color.cobalt : .clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .contentShape(Rectangle())
         }.buttonStyle(.plain)
             .onHover { inside in
@@ -118,10 +115,11 @@ struct CapturePanel: View {
             .accessibilityAddTraits(active ? .isSelected : [])
     }
 
-    private func footer(_ title: String, _ command: QuickCommand) -> some View {
+    private func footer(_ title: String, _ icon: String, _ command: QuickCommand) -> some View {
         Button { perform(command) } label: {
-            Text(title).font(.system(size: 13, weight: .semibold)).tracking(-0.2)
-                .foregroundStyle(Color.brand).frame(maxWidth: .infinity, maxHeight: .infinity)
-        }.buttonStyle(RowStyle(radius: 0))
+            IconGroupLabel(symbol: icon, title: title)
+                .font(.system(size: 13, weight: .medium)).tracking(-0.2)
+                .frame(maxWidth: .infinity).frame(height: 34)
+        }.buttonStyle(RowStyle(radius: 10))
     }
 }

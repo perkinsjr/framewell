@@ -79,12 +79,12 @@ extension Inspection {
             c.paint(swatch, in: .init(x: 0, y: 910, width: 1440, height: 900))
             c.paint(study, in: .init(x: 0, y: 1810, width: 1440, height: 1200))
         }!
-        try add(poster, .window, "Forma poster", date(11, 42))
-        library.add(try await library.files.saveMovie(video, title: "Project walkthrough", date: date(10, 17)))
+        try add(annotated, .window, "Folia", date(11, 42))
+        library.add(try await library.files.saveMovie(video, title: "Folia walkthrough", date: date(10, 17)))
         try add(code, .area, "Map view", date(9, 26))
         try add(swatch, .area, "Color study", date(17, 27, yesterday: true))
-        try add(study, .screen, "Orbit study", date(16, 58, yesterday: true))
-        try add(annotated, .window, "Launch checklist", date(15, 11, yesterday: true))
+        try add(BrandAssets.iris ?? study, .screen, "Bearded iris", date(16, 58, yesterday: true))
+        try add(poster, .window, "Forma poster", date(15, 11, yesterday: true))
         try add(scrolling, .scrolling, "Studio archive", date(14, 0, yesterday: true))
         try await snapshot(HistoryView(library: library, settings: settings, actions: noActions, capture: {}, record: {}, open: {}, preferences: {}),
                            "History", HistoryView.size.width, HistoryView.size.height, output)

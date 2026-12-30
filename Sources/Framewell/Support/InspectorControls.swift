@@ -119,8 +119,8 @@ struct BackgroundControls: View {
                     SectionHeading("Background")
                     Text(style.background.rawValue).font(.system(size: 12)).foregroundStyle(Color.quiet)
                 }
-                HStack(spacing: 9) {
-                    ForEach(Background.featured) { preset($0, height: 52) }
+                LazyVGrid(columns: Array(repeating: .init(.flexible(), spacing: 9), count: 2), spacing: 9) {
+                    ForEach(Background.featured) { preset($0, height: 47) }
                 }
                 LazyVGrid(columns: Array(repeating: .init(.flexible(), spacing: 8), count: 4), spacing: 8) {
                     ForEach(Background.swatches.filter { includeNone || $0 != .none }) { bg in
@@ -140,7 +140,8 @@ struct BackgroundControls: View {
 
     private func preset(_ bg: Background, height: CGFloat) -> some View {
         let active = style.background == bg
-        let shape = RoundedRectangle(cornerRadius: 4, style: .continuous)
+        let radius: CGFloat = height > 36 ? 10 : 7
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         return Button {
             var next = style
             next.set(bg)
@@ -163,7 +164,7 @@ struct BackgroundControls: View {
                 }
             }.frame(height: height).clipShape(shape)
                 .overlay(shape.strokeBorder(Color.rule, lineWidth: 0.8))
-                .overlay(RoundedRectangle(cornerRadius: 7).inset(by: -3).strokeBorder(active ? Color.brand : .clear, lineWidth: 2))
+                .overlay(RoundedRectangle(cornerRadius: radius + 3, style: .continuous).inset(by: -3).strokeBorder(active ? Color.brand : .clear, lineWidth: 2))
         }.buttonStyle(RowStyle(radius: 7)).help(bg.rawValue).accessibilityLabel(bg.rawValue)
             .accessibilityAddTraits(active ? .isSelected : [])
     }

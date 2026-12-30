@@ -4,13 +4,12 @@ struct StudioInspector: View {
     @ObservedObject var model: StudioModel
     var body: some View {
         VStack(spacing: 0) {
-            IndexStrip(selection: $model.panel, items: StudioPanel.allCases, height: 55, name: { $0.rawValue }) { panel in
+            IndexStrip(selection: $model.panel, items: StudioPanel.allCases, height: 52, name: { $0.rawValue }) { panel in
                 VStack(spacing: 4) {
                     Image(systemName: panel.icon).font(.system(size: 15, weight: .medium)).frame(height: 17)
                     Text(panel.rawValue).font(.system(size: 10.5, weight: .medium)).lineLimit(1).minimumScaleFactor(0.9)
                 }
-            }
-            Rule(weight: 1)
+            }.padding(.horizontal, 9).padding(.top, 10)
             GeometryReader { geometry in
                 let compact = geometry.size.height < 555
                 ScrollView {

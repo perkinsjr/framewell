@@ -4,6 +4,52 @@ import SwiftUI
 @testable import Framewell
 
 final class InterfaceTests: XCTestCase {
+    func testSampleCropMovesWithoutResizingAndAllEightHandlesClamp() {
+        let crop = SampleCrop()
+        let bounds = SampleCrop.limits
+        let origin = crop.rect.origin
+        let delta = CGPoint(x: 1_000, y: 1_000)
+        let moved = crop.adjusted(from: crop.rect.center, by: delta, radius: 10)
+        XCTAssertEqual(moved.rect.size, crop.rect.size)
+        XCTAssertEqual(moved.rect.end, bounds.end)
+        XCTAssertEqual(moved.adjusted(from: moved.rect.center, by: delta * -1, radius: 10).rect.origin, bounds.origin)
+        for x in [origin.x, crop.rect.midX, crop.rect.maxX] {
+            for y in [origin.y, crop.rect.midY, crop.rect.maxY] {
+                let point = CGPoint(x: x, y: y)
+                guard point != crop.rect.center else { continue }
+                let inward = CGPoint(x: x == origin.x ? 2_000 : -2_000, y: y == origin.y ? 2_000 : -2_000)
+                let small = crop.adjusted(from: point, by: inward, radius: 10).rect
+                let large = crop.adjusted(from: point, by: inward * -1, radius: 10).rect
+                XCTAssertTrue(bounds.contains(small))
+                XCTAssertTrue(bounds.contains(large))
+                XCTAssertEqual(small.size.width, x == crop.rect.midX ? crop.rect.width : SampleCrop.minimum.width)
+                XCTAssertEqual(small.size.height, y == crop.rect.midY ? crop.rect.height : SampleCrop.minimum.height)
+                XCTAssertEqual(large.maxX, x == crop.rect.maxX ? bounds.maxX : crop.rect.maxX)
+                XCTAssertEqual(large.maxY, y == crop.rect.maxY ? bounds.maxY : crop.rect.maxY)
+                XCTAssertEqual(large.origin.x, x == origin.x ? bounds.minX : origin.x)
+                XCTAssertEqual(large.origin.y, y == origin.y ? bounds.minY : origin.y)
+            }
+        }
+    }
+
+    func testSampleCropUsesSourcePixelsAndRejectsAnUnrelatedImage() throws {
+        let size = SampleCrop.photo
+        let crop = SampleCrop()
+        let original = try XCTUnwrap(Bitmap.draw(size) { c in
+            c.setFillColor(Ink.white.cg)
+            c.fill(size.rect)
+            c.setFillColor(Ink.black.cg)
+            c.fill(crop.rect)
+        })
+        let result = try XCTUnwrap(crop.crop(original))
+        XCTAssertEqual(result.size, crop.rect.size)
+        let pixels = ArtworkTests()
+        XCTAssertEqual(try pixels.pixel(result, x: 0, y: 0), try pixels.pixel(original, x: 614, y: 125))
+        XCTAssertEqual(try pixels.pixel(result, x: 799, y: 563), try pixels.pixel(original, x: 1413, y: 688))
+        XCTAssertNil(crop.crop(result))
+        XCTAssertNil(SampleCrop(rect: size.rect).crop(original))
+    }
+
     func testCaptureFiltersKeepTypesAndSearchTermsTogether() {
         let size = CGSize(width: 1440, height: 900)
         let screenshot = Capture(title: "Launch Checklist", kind: .window, size: size)
@@ -136,7 +182,7 @@ final class InterfaceTests: XCTestCase {
     func testNewCanvasesStartPlainAndKeepLegacyPrintsOutOfThePicker() {
         XCTAssertEqual(Artwork().style.background, .none)
         XCTAssertEqual(MovieProject(duration: 3).frame.background, .none)
-        XCTAssertEqual(Background.featured, [.blueprint, .vermilion])
+        XCTAssertEqual(Background.featured, [.poppy, .iris, .blueprint, .vermilion])
         let presets = Background.featured + Background.swatches
         XCTAssertEqual(presets.count, Set(presets).count)
         XCTAssertEqual(Set(Background.allCases).subtracting(presets), [.headlands, .afterglow])

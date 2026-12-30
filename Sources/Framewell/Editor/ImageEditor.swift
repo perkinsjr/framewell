@@ -11,15 +11,16 @@ struct ImageEditor: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let compact = proxy.size.width < 995
+            let compact = proxy.size.width < 1070
             VStack(spacing: 0) {
                 toolbar(compact: compact)
                 Rule()
                 HStack(spacing: 0) {
                     VStack(spacing: 0) {
-                        MarkPalette(model: model, reveal: { showInspector = true })
-                        Hairline()
-                        workspace
+                        VStack(spacing: 0) {
+                            MarkPalette(model: model, reveal: { showInspector = true })
+                            workspace
+                        }.background(WorkspaceBackdrop())
                         Hairline()
                         status(compact: compact)
                     }
@@ -54,12 +55,11 @@ struct ImageEditor: View {
                         .allowsHitTesting(false)
                 }
             }
-            .background(WorkspaceBackdrop())
     }
 
     private func toolbar(compact: Bool) -> some View {
         HStack(spacing: 4) {
-            EditorHeading(name: "Image")
+            EditorHeading(name: "Image", compact: compact)
             ToolDivider()
             ToolIcon("arrow.uturn.backward", "Undo (⌘Z)", action: model.undo).disabled(!model.canUndo)
             ToolIcon("arrow.uturn.forward", "Redo (⇧⌘Z)", action: model.redo).disabled(!model.canRedo)
@@ -103,12 +103,11 @@ struct ImageEditor: View {
 
     private var inspector: some View {
         VStack(spacing: 0) {
-            IndexStrip(selection: $model.frameTab, items: [false, true], height: 47,
+            IndexStrip(selection: $model.frameTab, items: [false, true], height: 39,
                          name: { $0 ? "Canvas" : "Markup" }) { frame in
                 IconGroupLabel(symbol: frame ? "rectangle.inset.filled" : "pencil.tip", title: frame ? "Canvas" : "Markup")
                     .font(.system(size: 12.5, weight: .semibold))
-            }
-            Hairline()
+            }.padding(.horizontal, 13).padding(.top, 13)
             ScrollView {
                 VStack(alignment: .leading, spacing: 17) {
                     if model.frameTab {
@@ -191,13 +190,17 @@ private struct MarkPalette: View {
                             .font(.system(size: 16, weight: active ? .semibold : .medium))
                             .foregroundStyle(active ? Color.white : Color.ink)
                             .frame(maxWidth: 42, maxHeight: 33)
-                            .background(active ? Color.cobalt : .clear, in: RoundedRectangle(cornerRadius: 6))
-                    }.buttonStyle(RowStyle(radius: 6))
+                            .background(active ? Color.cobalt : .clear, in: RoundedRectangle(cornerRadius: 10))
+                    }.buttonStyle(RowStyle(radius: 10))
                         .help("\(tool.rawValue)  (\(tool.shortcut.uppercased()))")
                         .accessibilityLabel(tool.rawValue).accessibilityAddTraits(active ? .isSelected : [])
                 }
             }
-        }.padding(.horizontal, 12).frame(maxWidth: .infinity).frame(height: 47)
+        }.padding(.horizontal, 6).frame(height: 44)
+            .controlSurface(radius: 15)
+            .shadow(color: Color.midnight.opacity(0.06), radius: 7, y: 3)
+            .padding(.horizontal, 12).padding(.top, 12)
+            .frame(maxWidth: .infinity)
             .accessibilityElement(children: .contain).accessibilityLabel("Markup tools")
     }
 }

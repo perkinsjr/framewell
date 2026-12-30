@@ -119,13 +119,13 @@ struct MarkInspector: View {
                         Spacer()
                         if mark.tool.hasColor {
                             Circle().fill(mark.style.ink.color).frame(width: 11, height: 11)
-                                .overlay(Circle().strokeBorder(Color.rule, lineWidth: 0.7))
+                                .overlay(Circle().strokeBorder(selected ? Color.white.opacity(0.9) : Color.rule, lineWidth: 0.9))
                         } else if mark.tool == .redact {
                             Image(systemName: "lock.fill").font(.system(size: 11))
                         }
                     }.padding(.horizontal, 10).frame(height: 32)
                         .foregroundStyle(selected ? Color.white : Color.ink)
-                        .background(selected ? Color.cobalt : .clear, in: RoundedRectangle(cornerRadius: 5))
+                        .background(selected ? Color.cobalt : .clear, in: RoundedRectangle(cornerRadius: 9))
                 }.buttonStyle(RowStyle(radius: 8)).accessibilityLabel(layerName(mark))
                     .accessibilityAddTraits(selected ? .isSelected : [])
             }
@@ -167,24 +167,24 @@ struct Swatches: View {
             ForEach(Ink.marks, id: \.self) { ink in
                 let active = color == ink
                 Button { color = ink } label: {
-                    RoundedRectangle(cornerRadius: 4).fill(ink.color).frame(height: 26)
-                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Color.rule, lineWidth: 0.8))
+                    Circle().fill(ink.color).frame(width: 27, height: 27)
+                        .overlay(Circle().strokeBorder(Color.rule, lineWidth: 0.8))
                         .overlay {
                             if active {
                                 Image(systemName: "checkmark").font(.system(size: 11, weight: .bold))
                                     .foregroundStyle(ink.r * 0.299 + ink.g * 0.587 + ink.b * 0.114 > 0.64 ? .black : .white)
                             }
-                        }.overlay(RoundedRectangle(cornerRadius: 7).inset(by: -3).strokeBorder(active ? Color.brand : .clear, lineWidth: 1.8))
+                        }.overlay(Circle().inset(by: -3).strokeBorder(active ? Color.brand : .clear, lineWidth: 1.8))
                 }.buttonStyle(.plain).help(ink.hex).accessibilityLabel("Set color to \(ink.hex)")
                     .accessibilityAddTraits(active ? .isSelected : [])
             }
             ColorPicker("Custom color", selection: Binding(get: { color.color }, set: { color = Ink($0) }), supportsOpacity: false)
-                .labelsHidden().scaleEffect(1.45).frame(maxWidth: .infinity).frame(height: 26)
-                .clipShape(RoundedRectangle(cornerRadius: 4))
+                .labelsHidden().scaleEffect(1.45).frame(width: 27, height: 27)
+                .clipShape(Circle())
                 .overlay {
-                    RoundedRectangle(cornerRadius: 4).fill(AngularGradient(colors: Ink.marks.prefix(7).map(\.color) + [Ink.coral.color], center: .center))
-                        .overlay(RoundedRectangle(cornerRadius: 2).fill(isPreset ? Color.surface : color.color).padding(3))
-                        .overlay(RoundedRectangle(cornerRadius: 7).inset(by: -3).strokeBorder(isPreset ? .clear : Color.brand, lineWidth: 1.8))
+                    Circle().fill(AngularGradient(colors: Ink.marks.prefix(7).map(\.color) + [Ink.coral.color], center: .center))
+                        .overlay(Circle().fill(isPreset ? Color.surface : color.color).padding(3))
+                        .overlay(Circle().inset(by: -3).strokeBorder(isPreset ? .clear : Color.brand, lineWidth: 1.8))
                         .allowsHitTesting(false)
                 }
                 .help("Custom color")

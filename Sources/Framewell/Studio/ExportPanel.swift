@@ -11,16 +11,12 @@ struct ExportPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text(video ? "Export video" : "Export GIF")
-                    .font(.indexHeading(29)).tracking(-0.95).accessibilityAddTraits(.isHeader)
+                DisplayHeading(lead: "Export", accent: video ? "video" : "GIF", size: 30)
                 Spacer()
-                IndexStrip(selection: $model.exportOptions.format, items: MovieFormat.allCases, height: 33, name: { $0.rawValue }) { format in
+                IndexStrip(selection: $model.exportOptions.format, items: MovieFormat.allCases, height: 37, name: { $0.rawValue }) { format in
                     Text(format.rawValue).font(.system(size: 12, weight: .semibold)).frame(maxWidth: .infinity)
-                }.frame(width: 141)
-                    .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Color.rule, lineWidth: 0.7))
-                    .clipShape(RoundedRectangle(cornerRadius: 5)).disabled(model.isExporting)
-            }.padding(.bottom, 15)
-            Rule()
+                }.frame(width: 141).disabled(model.isExporting)
+            }.padding(.bottom, 16)
             HStack(spacing: 17) {
                 ZStack {
                     Color.stage
@@ -30,8 +26,8 @@ struct ExportPanel: View {
                         Image(systemName: "film").font(.title2).foregroundStyle(Color.quiet)
                     } else { ProgressView().controlSize(.small) }
                 }.frame(width: 147, height: 98)
-                    .clipShape(RoundedRectangle(cornerRadius: 5))
-                    .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Color.rule, lineWidth: 0.8))
+                    .clipShape(RoundedRectangle(cornerRadius: 9))
+                    .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(Color.rule, lineWidth: 0.8))
                 VStack(alignment: .leading, spacing: 8) {
                     Text(model.item.title).font(.system(size: 15, weight: .semibold))
                         .lineLimit(2).truncationMode(.middle)
@@ -41,8 +37,7 @@ struct ExportPanel: View {
                         .foregroundStyle(Color.quiet)
                 }.font(.system(size: 12)).monospacedDigit()
                 Spacer(minLength: 0)
-            }.padding(.vertical, 16)
-            Hairline()
+            }.padding(12).controlSurface()
             VStack(spacing: 7) {
                 HStack {
                     Text("Maximum edge")
@@ -78,12 +73,11 @@ struct ExportPanel: View {
                           icon: video && hasAudio ? "waveform" : "speaker.slash")
                     .padding(.top, 2)
                 Spacer(minLength: 10)
-                Rule()
                 HStack {
                     Spacer()
                     Button("Cancel") { model.exportSheet = false }.buttonStyle(SoftButtonStyle()).keyboardShortcut(.cancelAction)
                     Button("Choose destination…", action: model.export).buttonStyle(PrimaryStyle()).keyboardShortcut(.defaultAction)
-                }.padding(.top, 17)
+                }.padding(.top, 7)
             }
         }.padding(24).frame(width: Self.size.width, height: Self.size.height).foregroundStyle(Color.ink).background(Color.panel)
             .interactiveDismissDisabled(model.isExporting)

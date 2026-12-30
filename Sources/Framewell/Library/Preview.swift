@@ -89,7 +89,7 @@ struct CapturePreview: View {
                                 Text(item.isVideo ? item.duration.clock() : item.dimensions)
                                     .font(.system(size: 11, weight: .medium)).monospacedDigit()
                             }.padding(.horizontal, 8).padding(.vertical, 4).foregroundStyle(.white)
-                                .background(.black.opacity(0.66), in: RoundedRectangle(cornerRadius: 5)).padding(8).allowsHitTesting(false)
+                                .background(.black.opacity(0.66), in: Capsule(style: .circular)).padding(8).allowsHitTesting(false)
                         }
                     }
                     .contentShape(Rectangle())
@@ -105,8 +105,8 @@ struct CapturePreview: View {
                         .overlay(Circle().strokeBorder(.white.opacity(0.25), lineWidth: 0.6))
                         .padding(8).contentShape(Rectangle())
                 }.buttonStyle(.plain).help("Dismiss").accessibilityLabel("Dismiss preview")
-            }.clipShape(RoundedRectangle(cornerRadius: 6))
-                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color.rule, lineWidth: 0.7).allowsHitTesting(false))
+            }.clipShape(RoundedRectangle(cornerRadius: 11))
+                .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(Color.rule, lineWidth: 0.7).allowsHitTesting(false))
             HStack(spacing: 4) {
                 ToolIcon("doc.on.doc", item.isVideo ? "Copy source file" : "Copy screenshot") { perform(actions.copy) }
                 ToolIcon("square.and.arrow.down", item.isVideo ? "Save source video" : "Save image") { perform(actions.save) }
@@ -127,8 +127,8 @@ struct CapturePreview: View {
             }.frame(height: 31)
         }.padding(7)
             .foregroundStyle(Color.ink)
-            .background(Color.panel, in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.rule, lineWidth: 0.8).allowsHitTesting(false))
+            .background(Color.surface, in: RoundedRectangle(cornerRadius: 17))
+            .overlay(RoundedRectangle(cornerRadius: 17).strokeBorder(Color.rule, lineWidth: 0.8).allowsHitTesting(false))
             .onHover { over in
                 hover(over)
                 withAnimation(reduce ? nil : .easeOut(duration: 0.12)) { inside = over }

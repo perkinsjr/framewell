@@ -12,19 +12,19 @@ extension Color {
     // The fixed cobalt is paired with white. Links and symbols get a
     // lighter ink in Dark Mode to retain contrast against the paper.
     static let cobalt = Ink.cobalt.color
-    static let brand = adaptive(0x173FEA, 0x90A8FF)
-    static let panel = adaptive(0xF7F6F1, 0x202022)
-    static let historyCanvas = adaptive(0xF7F6F1, 0x1D1D1F)
-    static let surface = adaptive(0xFFFEFB, 0x2B2B2E)
-    static let field = adaptive(0xFFFEFB, 0x343437)
-    static let stage = adaptive(0xE6E5E0, 0x151517)
-    static let subtle = adaptive(0xEAE9E3, 0x161618)
-    static let quiet = adaptive(0x686863, 0xB5B5B2)
-    static let ink = adaptive(0x161613, 0xF7F6F1)
+    static let brand = adaptive(0x173FE8, 0xA7BEFF)
+    static let panel = adaptive(0xFAF9F6, 0x191C24)
+    static let historyCanvas = adaptive(0xFAF9F6, 0x171921)
+    static let surface = adaptive(0xFFFFFF, 0x232732)
+    static let field = adaptive(0xFFFFFF, 0x303543)
+    static let stage = adaptive(0xEAEDF2, 0x10121B)
+    static let subtle = adaptive(0xEDEDF0, 0x12151C)
+    static let quiet = adaptive(0x5B606B, 0xBAC1D0)
+    static let ink = adaptive(0x11151D, 0xF7F8FA)
     static let ember = adaptive(0xBC3622, 0xFF9079)
     static let iris = adaptive(0x6642BD, 0xBFABFF)
-    static let rule = ink.opacity(0.18)
-    static let selection = adaptive(0xDDE4FF, 0x293868)
+    static let rule = ink.opacity(0.145)
+    static let selection = adaptive(0xE5ECFF, 0x243660)
 }
 
 extension Background {
@@ -39,6 +39,8 @@ extension Background {
 
     var scenery: CGImage? {
         switch self {
+        case .poppy: return BrandAssets.poppy
+        case .iris: return BrandAssets.iris
         case .headlands: return Self.day
         case .afterglow: return Self.night
         default: return nil
@@ -62,7 +64,7 @@ struct Hairline: View {
     @Environment(\.colorSchemeContrast) private var contrast
     var body: some View {
         let thickness: CGFloat = contrast == .increased ? 1 : 1 / scale
-        Color.ink.opacity(contrast == .increased ? 0.6 : 0.28)
+        Color.ink.opacity(contrast == .increased ? 0.6 : 0.155)
             .frame(width: vertical ? thickness : nil, height: vertical ? nil : thickness)
             .accessibilityHidden(true)
     }
@@ -76,14 +78,16 @@ struct PrimaryStyle: ButtonStyle {
     @State private var over = false
 
     func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: height * 0.2, style: .continuous)
+        let shape = Capsule(style: .circular)
+        let hovering = over && enabled
         configuration.label
             .font(.system(size: 13, weight: .semibold))
-            .foregroundStyle(.white).lineLimit(1)
-            .padding(.horizontal, height * 0.45).frame(maxWidth: wide ? .infinity : nil).frame(height: height)
+            .foregroundStyle(hovering ? Color.white : Color.actionInk).lineLimit(1)
+            .padding(.horizontal, height * 0.49).frame(maxWidth: wide ? .infinity : nil).frame(height: height)
             .background {
-                shape.fill(Color.cobalt)
-                    .brightness(configuration.isPressed ? -0.09 : over && enabled ? 0.055 : 0)
+                shape.fill(hovering ? Color.cobalt : Color.action)
+                    .brightness(configuration.isPressed ? -0.08 : 0)
+                    .shadow(color: Color.midnight.opacity(0.10), radius: 2, y: 1)
             }
             .contentShape(shape)
             .opacity(enabled ? 1 : 0.42)
@@ -99,15 +103,14 @@ struct SoftButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var enabled
     @State private var hover = false
     func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: height * 0.2, style: .continuous)
+        let shape = Capsule(style: .circular)
         configuration.label.font(.system(size: 13, weight: .medium))
             .lineLimit(1).foregroundStyle(Color.ink)
-            .padding(.horizontal, height * 0.39).frame(maxWidth: wide ? .infinity : nil).frame(height: height)
+            .padding(.horizontal, height * 0.435).frame(maxWidth: wide ? .infinity : nil).frame(height: height)
             .background {
                 if bordered {
                     shape.fill(Color.surface)
                         .overlay(shape.strokeBorder(Color.rule, lineWidth: 0.8))
-
                 }
                 shape.fill(Color.primary.opacity(configuration.isPressed ? 0.1 : enabled && hover ? 0.055 : 0))
             }
@@ -214,8 +217,8 @@ struct ChoiceMenu<Value: Hashable>: View {
                     .foregroundStyle(Color.quiet)
             }.font(.system(size: compact ? 12 : 13, weight: .medium))
                 .padding(.horizontal, compact ? 9 : 11).frame(height: compact ? 26 : 31)
-                .background(Color.surface, in: RoundedRectangle(cornerRadius: compact ? 5 : 6))
-                .overlay(RoundedRectangle(cornerRadius: compact ? 5 : 6).strokeBorder(Color.rule, lineWidth: 0.8))
+                .background(Color.surface, in: RoundedRectangle(cornerRadius: compact ? 8 : 10, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: compact ? 8 : 10, style: .continuous).strokeBorder(Color.rule, lineWidth: 0.8))
                 .contentShape(Rectangle())
         }.menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
             .accessibilityLabel(title).accessibilityValue(label(choice)).help(title)
@@ -258,8 +261,8 @@ struct TrackToggleStyle: ToggleStyle {
             HStack(spacing: 10) {
                 configuration.label
                 ZStack(alignment: configuration.isOn ? .trailing : .leading) {
-                    Capsule().fill(configuration.isOn ? Color.cobalt : Color.adaptive(0xB6B5AF, 0x5E5E60))
-                        .overlay(Capsule().strokeBorder(Color.rule, lineWidth: 0.6))
+                    Capsule(style: .circular).fill(configuration.isOn ? Color.cobalt : Color.adaptive(0xB6B5AF, 0x5E5E60))
+                        .overlay(Capsule(style: .circular).strokeBorder(Color.rule, lineWidth: 0.6))
                     Circle().fill(.white).frame(width: 15, height: 15).shadow(color: .black.opacity(0.25), radius: 1, y: 0.5)
                         .overlay {
                             if configuration.isOn && differentiate {
@@ -296,18 +299,18 @@ struct SegmentStrip<Value: Hashable, Label: View>: View {
                         .frame(height: height - 6)
                         .background {
                             if chosen {
-                                RoundedRectangle(cornerRadius: height * 0.2, style: .continuous)
+                                RoundedRectangle(cornerRadius: height * 0.48, style: .continuous)
                                     .fill(Color.field)
                                     .shadow(color: .black.opacity(0.11), radius: 1.6, y: 0.7)
                                     .matchedGeometryEffect(id: "position", in: highlight)
                             }
                         }
-                }.buttonStyle(RowStyle(radius: height * 0.2))
+                }.buttonStyle(RowStyle(radius: height / 2))
                     .help(name(item)).accessibilityLabel(name(item)).accessibilityAddTraits(chosen ? .isSelected : [])
             }
         }.padding(3)
-            .background(Color.subtle, in: RoundedRectangle(cornerRadius: height * 0.27))
-            .overlay(RoundedRectangle(cornerRadius: height * 0.27).strokeBorder(Color.primary.opacity(0.048), lineWidth: 0.7).allowsHitTesting(false))
+            .background(Color.subtle, in: Capsule(style: .circular))
+            .overlay(Capsule(style: .circular).strokeBorder(Color.primary.opacity(0.048), lineWidth: 0.7).allowsHitTesting(false))
     }
 }
 
@@ -333,12 +336,12 @@ struct WorkspaceBackdrop: View {
             context.fill(Path(rect), with: .color(Color.stage))
             guard !differentiate else { return }
             var dots = Path()
-            for y in stride(from: CGFloat(6), through: size.height, by: 15) {
-                for x in stride(from: CGFloat(6), through: size.width, by: 15) {
-                    dots.addEllipse(in: CGRect(x: x, y: y, width: 1.35, height: 1.35))
+            for y in stride(from: CGFloat(6), through: size.height, by: 18) {
+                for x in stride(from: CGFloat(6), through: size.width, by: 18) {
+                    dots.addEllipse(in: CGRect(x: x, y: y, width: 1.15, height: 1.15))
                 }
             }
-            context.fill(dots, with: .color(scheme == .dark ? .white.opacity(0.105) : .black.opacity(0.105)))
+            context.fill(dots, with: .color(scheme == .dark ? .white.opacity(0.085) : .black.opacity(0.08)))
         }.allowsHitTesting(false).accessibilityHidden(true)
     }
 }

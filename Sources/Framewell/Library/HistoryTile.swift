@@ -33,8 +33,8 @@ struct HistoryTile: View {
                     preview
                         .overlay(alignment: .topTrailing) {
                             if hover {
-                                quickActions.padding(2).background(Color.panel.opacity(0.97), in: RoundedRectangle(cornerRadius: 9))
-                                    .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(Color.rule, lineWidth: 0.6))
+                                quickActions.padding(2).background(Color.surface.opacity(0.97), in: Capsule(style: .circular))
+                                    .overlay(Capsule(style: .circular).strokeBorder(Color.rule, lineWidth: 0.6))
                                     .shadow(color: .black.opacity(0.2), radius: 5, y: 2).padding(8)
                                     .transition(.opacity)
                             }
@@ -75,7 +75,7 @@ struct HistoryTile: View {
     }
 
     private var preview: some View {
-        let shape = RoundedRectangle(cornerRadius: layout == .grid ? 6 : 4, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: layout == .grid ? 13 : 7, style: .continuous)
         return Color.stage.aspectRatio(1.68, contentMode: .fit)
             .overlay {
                 if let image {
@@ -100,11 +100,12 @@ struct HistoryTile: View {
                         Image(systemName: "play.fill").font(.system(size: 9))
                         Text(item.duration.clock()).font(.system(size: 11, weight: .semibold)).monospacedDigit()
                     }.padding(.horizontal, 8).frame(height: 22)
-                        .foregroundStyle(.white).background(.black.opacity(0.72), in: RoundedRectangle(cornerRadius: 5)).padding(9)
+                        .foregroundStyle(.white).background(.black.opacity(0.72), in: Capsule(style: .circular)).padding(10)
                 }
             }
             .clipShape(shape)
-            .overlay(shape.strokeBorder(hover ? Color.brand : Color.ink.opacity(0.19), lineWidth: hover ? 1.6 : 0.8))
+            .shadow(color: Color.midnight.opacity(layout == .grid ? 0.08 : 0), radius: 5, y: 2)
+            .overlay(shape.strokeBorder(hover ? Color.brand : Color.rule, lineWidth: hover ? 1.8 : 0.75))
             .contentShape(shape)
             .onTapGesture { actions.edit(item) }
             .onDrag { dragProvider(files.source(item)) }

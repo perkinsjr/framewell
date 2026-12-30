@@ -10,7 +10,7 @@ struct StudioView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let compact = proxy.size.width < 1000
+            let compact = proxy.size.width < 1130
             VStack(spacing: 0) {
                 actions(compact: compact)
                 Rule()
@@ -37,7 +37,7 @@ struct StudioView: View {
 
     private func actions(compact: Bool) -> some View {
         HStack(spacing: 4) {
-            EditorHeading(name: "Video")
+            EditorHeading(name: "Video", compact: compact)
             ToolDivider()
             ToolIcon("arrow.uturn.backward", "Undo (⌘Z)", action: model.undo).disabled(!model.canUndo)
             ToolIcon("arrow.uturn.forward", "Redo (⇧⌘Z)", action: model.redo).disabled(!model.canRedo)
@@ -173,8 +173,8 @@ private struct Transport: View {
                         .font(.system(size: 15, weight: .semibold))
                         .offset(x: model.playing ? 0 : 1)
                         .frame(width: 35, height: 35).foregroundStyle(.white)
-                        .background(Color.cobalt, in: RoundedRectangle(cornerRadius: 8))
-
+                        .background(Color.cobalt, in: Circle())
+                        .shadow(color: Color.cobalt.opacity(0.17), radius: 3, y: 2)
                 }.buttonStyle(.plain).disabled(model.busy || !model.previewReady)
                     .help("Play or pause (Space)").accessibilityLabel(model.playing ? "Pause" : "Play")
                 ToolIcon("forward.frame.fill", "Next frame (→)") { model.seek(model.position + 1 / max(1, Double(model.source.fps))) }

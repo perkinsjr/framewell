@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-src="$PWD/dist/Framewell.app"
+src="${SOURCE_APP:-$PWD/dist/Framewell.app}"
 codesign --verify --deep --strict "$src"
 destination="${DESTINATION:-/Applications}"
 target="$destination/Framewell.app"

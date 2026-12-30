@@ -27,6 +27,7 @@ fi
 
 cp Resources/Info.plist "$app/Contents/"
 cp Resources/AppIcon.icns "$app/Contents/Resources/"
+ditto --noextattr --noqtn Resources/Design "$app/Contents/Resources/Design"
 ditto --noextattr --noqtn Resources/Scenery "$app/Contents/Resources/Scenery"
 ditto --noextattr --noqtn Docs/Examples/Walkthrough.framewell "$app/Contents/Resources/Walkthrough.framewell"
 chmod -R a+rX "$app"

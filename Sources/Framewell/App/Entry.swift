@@ -6,6 +6,7 @@ import ScreenCaptureKit
 struct Framewell {
     @MainActor static func main() {
         let app = NSApplication.shared
+        BrandAssets.registerFonts()
         let delegate = FramewellApp()
         app.setActivationPolicy(.accessory)
         app.delegate = delegate
@@ -131,7 +132,17 @@ final class FramewellApp: NSObject, NSApplicationDelegate {
             Welcome(permissions: permissions, settings: settings,
                     perform: { [weak self] in self?.hub.close("welcome"); self?.performAction($0) },
                     open: { [weak self] in self?.openFile() },
-                    done: { [weak self] in self?.hub.close("welcome") }, example: sampleProject == nil ? nil : { [weak self] in self?.trySample() })
+                    done: { [weak self] in self?.hub.close("welcome") },
+                    example: sampleProject == nil ? nil : { [weak self] in self?.trySample() },
+                    editSelection: { [weak self] image in
+                        Task { @MainActor in
+                            guard let self else { return }
+                            do {
+                                try await self.receive(image, kind: .image, title: "Iceland poppy", editImmediately: true)
+                                self.hub.close("welcome")
+                            } catch { showError(error, title: "Couldn’t open the selection") }
+                        }
+                    }, pasteboard: screenshotPasteboard)
         }
     }
     @objc func preferences() {

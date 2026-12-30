@@ -44,7 +44,7 @@ final class WindowHub: NSObject, NSWindowDelegate {
         var style: NSWindow.StyleMask = [.titled, .closable, .miniaturizable]
         if resizable { style.insert(.resizable) }
         let immersive = id == "welcome"
-        if immersive || id == "history" { style.insert(.fullSizeContentView) }
+        if immersive || id == "history" || id == "settings" { style.insert(.fullSizeContentView) }
         let window = NSWindow(contentRect: size.rect, styleMask: style, backing: .buffered, defer: false)
         window.identifier = NSUserInterfaceItemIdentifier(id)
         window.title = title

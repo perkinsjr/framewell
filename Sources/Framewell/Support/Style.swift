@@ -51,6 +51,7 @@ enum Format: String, Codable, CaseIterable, Identifiable {
 
 enum Background: String, Codable, CaseIterable, Identifiable {
     case none = "None", custom = "Custom", paper = "Paper", stone = "Graphite"
+    case poppy = "Poppy", iris = "Iris"
     case blueprint = "Blueprint", vermilion = "Vermilion"
     // Decode and reproduce artwork selected by an earlier version.
     case headlands = "Headlands", afterglow = "Afterglow"
@@ -58,7 +59,8 @@ enum Background: String, Codable, CaseIterable, Identifiable {
     case silk = "Lilac", haze = "Dusk", citrus = "Citrus", pine = "Forest"
     case linen = "Linen", ink = "Ink", sky = "Pool", mist = "Mist"
     var id: String { rawValue }
-    static let featured: [Background] = [.blueprint, .vermilion]
+    static let prints: [Background] = [.blueprint, .vermilion]
+    static let featured: [Background] = [.poppy, .iris] + prints
     static let swatches = allCases.filter { !featured.contains($0) && $0 != .headlands && $0 != .afterglow }
 
     var stops: [Ink] {
@@ -68,6 +70,8 @@ enum Background: String, Codable, CaseIterable, Identifiable {
         case .custom: return []
         case .paper: values = [0xFAFAFC]
         case .stone: values = [0x20242B]
+        case .poppy: values = [0xAECBF9, 0xFFE5C6, 0xF0632B]
+        case .iris: values = [0xFFEBCC, 0xBEB5FF, 0x3441BB]
         case .blueprint: values = [0x173FEA, 0xA7C2FF]
         case .vermilion: values = [0xFF552F, 0xFFCF90]
         case .headlands: values = [0x228C9C, 0xFFE586, 0x09506A]
@@ -156,7 +160,7 @@ struct FrameStyle: Equatable, Codable {
     func paint(_ c: CGContext, canvas: CGRect, content: CGRect) {
         let stops = background == .custom ? [custom] : background.stops
         c.saveGState()
-        if Background.featured.contains(background) {
+        if Background.prints.contains(background) {
             background.drawPrint(c, in: canvas)
         } else if let art = background.scenery {
             c.saveGState()
@@ -213,8 +217,8 @@ struct ToolIcon: View {
             Image(systemName: name).font(.system(size: 15, weight: .medium))
                 .symbolRenderingMode(.monochrome)
                 .frame(width: 32, height: 31)
-                .foregroundColor(selected ? .brand : .primary)
-                .background(selected ? Color.brand.opacity(0.14) : (hover ? Color.primary.opacity(0.07) : Color.clear), in: RoundedRectangle(cornerRadius: 7))
+                .foregroundStyle(selected ? Color.brand : Color.ink)
+                .background(selected ? Color.selection : (hover ? Color.primary.opacity(0.07) : Color.clear), in: RoundedRectangle(cornerRadius: 9))
                 .contentShape(Rectangle())
         }.buttonStyle(.plain).help(label).accessibilityLabel(label)
             .opacity(enabled ? 1 : 0.35).onHover { hover = $0 }

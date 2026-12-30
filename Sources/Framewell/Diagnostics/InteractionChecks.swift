@@ -83,7 +83,7 @@ extension Inspection {
         let order: [CaptureAction] = [.area, .window, .display, .recording, .scroll, .text, .delayed, .repeatArea, .history]
         for (row, action) in order.enumerated() {
             selectedAction = nil
-            try await click(CGPoint(x: 140, y: 74 + 37.6 * CGFloat(row)), in: panelWindow)
+            try await click(CGPoint(x: 140, y: 77 + 38 * CGFloat(row) + (row >= 4 ? 13 : 0) + (row == 8 ? 13 : 0)), in: panelWindow)
             guard action == selectedAction else { throw UserFailure("Expected \(action.rawValue), got \(selectedAction?.rawValue ?? "nothing")") }
         }
         log("All nine capture menu rows received their own click.")
@@ -94,18 +94,18 @@ extension Inspection {
             try await click(CGPoint(x: x, y: 113), in: recordingWindow)
             guard settings.value.record.source == kind else { throw UserFailure("Wrong recording source") }
         }
-        try await click(CGPoint(x: 477, y: 214), in: recordingWindow)
+        try await click(CGPoint(x: 479, y: 239), in: recordingWindow)
         guard settings.value.record.source == .window, settings.value.record.mic, !settings.value.record.macAudio else {
             throw UserFailure("Source or microphone setting did not toggle.")
         }
-        try await click(CGPoint(x: 477, y: 214), in: recordingWindow)
+        try await click(CGPoint(x: 479, y: 239), in: recordingWindow)
         guard !settings.value.record.mic else { throw UserFailure("Microphone toggle did not turn off.") }
         log("Recording source and microphone switch hit tests passed with isolated preferences.")
         let settingsWindow = try await checkWindow(SettingsView(settings: settings, hotkeys: Shortcuts(), permissions: Permissions()), size: SettingsView.size)
         defer { settingsWindow.close() }
-        try await click(CGPoint(x: 51, y: 356), in: settingsWindow)
+        try await click(CGPoint(x: 240, y: 300), in: settingsWindow)
         guard settings.value.corner == .topLeft else { throw UserFailure("Corner control failed") }
-        try await click(CGPoint(x: 138, y: 398), in: settingsWindow)
+        try await click(CGPoint(x: 333, y: 352), in: settingsWindow)
         guard settings.value.corner == .bottomRight else { throw UserFailure("Corner reset failed") }
         log("Both preview-corner changes reached the settings model.")
         try await checkWelcome(settings)
@@ -119,17 +119,44 @@ extension Inspection {
         permissions.canCapture = true
         var choices: [CaptureAction] = []
         var footer: [String] = []
+        var edited: CGImage?
+        let board = NSPasteboard(name: .init("Framewell.Welcome." + UUID().uuidString))
+        defer { board.releaseGlobally() }
         let welcome = Welcome(permissions: permissions, settings: settings, perform: { choices.append($0) },
-                              open: { footer.append("open") }, done: { footer.append("done") }, example: { footer.append("sample") })
+                              open: { footer.append("open") }, done: { footer.append("done") }, example: { footer.append("sample") },
+                              editSelection: { edited = $0 }, pasteboard: board)
         let window = try await checkWindow(welcome, size: Welcome.size)
         defer { window.close() }
         guard permissions.canCapture else { throw UserFailure("Test access changed during setup.") }
-        for y in [240, 300, 360] { try await click(CGPoint(x: 362, y: y), in: window) }
-        for x in [80, 204, 706] { try await click(CGPoint(x: x, y: 435), in: window) }
+        for x in [110, 276] { try await click(CGPoint(x: x, y: 351), in: window) }
+        for x in [80, 204, 341, 795] { try await click(CGPoint(x: x, y: 460), in: window) }
         guard choices == [.area, .recording, .history], footer == ["open", "sample", "done"] else {
             throw UserFailure("Unexpected welcome actions \(choices), \(footer).")
         }
-        log("All three welcome rows and Open file, Try sample and Done fired in order.")
+        log("Welcome capture actions, Open file, Try sample and Done fired in order.")
+        guard let image = BrandAssets.poppy, let start = SampleCrop().crop(image) else {
+            throw UserFailure("The bundled sample photo is missing or has the wrong dimensions.")
+        }
+        try await click(CGPoint(x: 652, y: 160), in: window, dragTo: CGPoint(x: 628, y: 173))
+        try await click(CGPoint(x: 627, y: 360), in: window)
+        guard let moved = edited, moved.size == start.size, try Bitmap.encode(moved) != Bitmap.encode(start) else {
+            throw UserFailure("Dragging the sample did not change the selected pixels.")
+        }
+        try await click(CGPoint(x: 790, y: 297), in: window, dragTo: CGPoint(x: 737, y: 254))
+        try await click(CGPoint(x: 627, y: 360), in: window)
+        guard let cropped = edited, cropped.width < moved.width, cropped.height < moved.height else {
+            throw UserFailure("The bottom-right sample handle did not resize the selection.")
+        }
+        try await click(CGPoint(x: 702, y: 360), in: window)
+        guard try board.data(forType: .png) == Bitmap.encode(cropped), board.data(forType: .tiff) != nil else {
+            throw UserFailure("The copied crop differs from the image passed to the editor.")
+        }
+        try await click(CGPoint(x: 569, y: 360), in: window)
+        try await click(CGPoint(x: 627, y: 360), in: window)
+        guard let reset = edited, try Bitmap.encode(reset) == Bitmap.encode(start) else {
+            throw UserFailure("Reset did not restore the sample.")
+        }
+        log("Sample moved and resized. Copy and Edit matched at \(cropped.size.pixels) and Reset restored the original.")
     }
 
     private static func checkFloatingPanels() async throws {
@@ -229,7 +256,9 @@ extension Inspection {
         guard model.selected == first && model.tool == .select else { throw UserFailure("Selecting an earlier layer failed.") }
         try await click(CGPoint(x: 1054, y: 80), in: imageWindow)
         try await click(CGPoint(x: 918, y: 222), in: imageWindow)
-        guard model.frameTab, model.document.style.background == .blueprint else { throw UserFailure("Canvas preset hit test failed.") }
+        guard model.frameTab, model.document.style.background == .poppy else { throw UserFailure("Photo preset hit test failed.") }
+        try await click(CGPoint(x: 918, y: 283), in: imageWindow)
+        guard model.document.style.background == .blueprint else { throw UserFailure("Pattern preset hit test failed.") }
         log("Live image editor drew two marks, reselected the earlier mark and applied a canvas preset.")
         guard let project = Bundle.main.url(forResource: "Walkthrough", withExtension: "framewell") else { throw UserFailure("No movie sample") }
         let video = try await ProjectFiles(library: files).open(project)
@@ -258,7 +287,8 @@ extension Inspection {
         try await click(CGPoint(x: 1105, y: 279), in: videoWindow)
         guard let center = studio.zoom?.center, center.x > 0.65, center.y < 0.5 else { throw UserFailure("Zoom overview click failed.") }
         let originalEnd = cue.end
-        try await click(CGPoint(x: 1080, y: 586), in: videoWindow, dragTo: CGPoint(x: 1000, y: 586))
+        let inX = 945 + 240 * cue.start / data.sourceDuration
+        try await click(CGPoint(x: inX, y: 592), in: videoWindow, dragTo: CGPoint(x: 988, y: 592))
         guard let trimmed = studio.zoom, trimmed.start < cue.start, trimmed.end == originalEnd else {
             throw UserFailure("Moving the In handle changed the wrong endpoint.")
         }

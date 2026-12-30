@@ -48,8 +48,8 @@ enum Inspection {
             case "Record", "Record-Dark": id = "record"; title = "Framewell"
             case _ where name.hasPrefix("History"): id = "history"; title = "Capture History"
             case "Settings", "Shortcuts", "Privacy", "Recording-Settings", "Settings-Compact": id = "settings"; title = "Framewell Settings"
-            case _ where name.hasPrefix("Markup") || name == "Image-Editor": id = "edit-image"; title = "Launch checklist"
-            default: id = "edit-movie"; title = "Project walkthrough"
+            case _ where name.hasPrefix("Markup") || name == "Image-Editor": id = "edit-image"; title = "Folia"
+            default: id = "edit-movie"; title = "Folia walkthrough"
             }
             window = WindowHub.makeWindow(id: id, title: title, size: rect.size, resizable: !["welcome", "record"].contains(id), body: view)
             guard let frame = window.contentView?.superview else { throw UserFailure("No native window frame") }
@@ -115,37 +115,35 @@ enum Inspection {
                                     hasLast: canRepeat, hasSample: true, pinCount: 0, locked: false, perform: { _ in })
             try await snapshot(menu, canRepeat ? "Menu" : "Menu-First", size.width, size.height, folder, dark: !canRepeat)
         }
-        let (item, _) = try library.files.saveImage(sample, kind: .window, title: "Launch checklist")
+        let poppy = try Folia.page(.poppy)
+        let (item, _) = try library.files.saveImage(poppy, kind: .window, title: "Folia")
         library.add(item)
-        let model = ImageModel(original: sample, item: item, files: library.files, document: Artwork(), pin: { _ in }, recognize: { _ in }, notice: { _ in })
+        let model = ImageModel(original: poppy, item: item, files: library.files, document: Artwork(), pin: { _ in }, recognize: { _ in }, notice: { _ in })
         if screens == nil { try await gestureSmokeTest(model) }
         try await sheet(RenameSheet(name: item.title, save: { _ in }, cancel: {}), "Rename", in: folder)
         try await sheet(OutputSizeSheet(model: model), "Resize", in: folder)
         let note = Mark(tool: .text, start: .zero, end: .zero, text: "Add the release date here.")
         try await sheet(CaptionEditor(initial: note, save: { _ in }, cancel: {}), "Text-Annotation", in: folder, dark: true)
-        var point = Mark(tool: .arrow, start: .init(x: 1006, y: 392), end: .init(x: 1185, y: 265))
-        point.style.ink = Ink(0xEA553A)
-        point.style.weight = 10
-        point.style.curve = 28
-        var box = Mark(tool: .box, start: .init(x: 1170, y: 161), end: .init(x: 1376, y: 242))
-        box.style.ink = point.style.ink
-        box.style.weight = 7
-        var step = Mark(tool: .step, start: .init(x: 982, y: 393), end: .zero)
-        step.style.fontSize = 46
+        var point = Mark(tool: .arrow, start: .init(x: 260, y: 827), end: .init(x: 579, y: 843))
+        point.style.ink = .cobalt
+        point.style.weight = 12
+        point.style.curve = -35
+        var step = Mark(tool: .step, start: .init(x: 231, y: 843), end: .zero)
+        step.style.fontSize = 51
         step.style.ink = point.style.ink
-        model.document.marks = [box, point, step]
-        model.document.style.set(.blueprint)
+        model.defaults = point.style
+        model.document.marks = [point, step]
+        model.document.style.set(.iris)
+        model.document.style.shadow = 22
         model.frameTab = true
         try await snapshot(ImageEditor(model: model), "Image-Editor", 1136, 736, folder)
         model.frameTab = false
+        model.document.style.set(.none)
         model.selected = point.id
         try await snapshot(ImageEditor(model: model), "Markup", 1136, 736, folder)
-        model.document.style.set(.blueprint)
         try await snapshot(ImageEditor(model: model), "Markup-Compact", 905, 505, folder, dark: true)
         model.selected = nil
-        model.document.style.set(.none)
         try await snapshot(ImageEditor(model: model), "Markup-Default", 1136, 736, folder, dark: true)
-        model.document.style.set(.blueprint)
         perms.canCapture = true
         try await snapshot(Welcome(permissions: perms, settings: settings, perform: { _ in }, open: {}, done: {}, example: {}), "Welcome", Welcome.size.width, Welcome.size.height, folder)
         try await snapshot(Welcome(permissions: perms, settings: settings, perform: { _ in }, open: {}, done: {}, example: {}), "Welcome-Dark", Welcome.size.width, Welcome.size.height, folder, dark: true)
@@ -167,36 +165,18 @@ enum Inspection {
             try await snapshot(SettingsView(settings: settings, hotkeys: shortcuts, permissions: perms), "Settings-Compact", 488, 460, folder, dark: true)
             settings.value = Preferences()
         }
-        try await snapshot(CapturePreview(item: item, thumbnail: sample.ns, source: library.files.source(item), actions: noActions, close: {}, hover: { _ in }),
-                           "Quick-Preview", CapturePreview.width, CapturePreview.height(for: sample.size), folder)
+        try await snapshot(CapturePreview(item: item, thumbnail: poppy.ns, source: library.files.source(item), actions: noActions, close: {}, hover: { _ in }),
+                           "Quick-Preview", CapturePreview.width, CapturePreview.height(for: poppy.size), folder)
         if screens == nil || screens?.isDisjoint(with: ["History", "History-Dark", "History-Compact", "History-Short"]) == false {
-            try await historySamples(at: path, output: folder, settings: settings, annotated: model.document.render(sample))
+            try await historySamples(at: path, output: folder, settings: settings, annotated: model.document.render(poppy))
         }
-        if let screens, screens.isDisjoint(with: ["Video-Editor", "Clip", "Cursor-Compact", "Layers", "Export", "Export-GIF", "Audio", "Canvas", "Zoom-Compact", "Timeline-Detail"]) { return }
+        if let screens, screens.isDisjoint(with: ["Video-Editor", "Video-Editor-Dark", "Clip", "Cursor-Compact", "Layers", "Export", "Export-GIF", "Audio", "Canvas", "Zoom-Compact", "Timeline-Detail"]) { return }
         let videoURL = path.appendingPathComponent("Source.mp4")
-        try await Fixture.movie(videoURL, size: size, count: 255, fps: 30) { c, t in
-            interface(c, time: t)
-        }
-        let track = PointerTrack(samples: [
-            PointerSample(time: 0, point: .init(x: 0.25, y: 0.72)), PointerSample(time: 0.86, point: .init(x: 0.52, y: 0.45), pressed: true),
-            PointerSample(time: 1.08, point: .init(x: 0.52, y: 0.45)), PointerSample(time: 2.2, point: .init(x: 0.64, y: 0.57)),
-            PointerSample(time: 4.01, point: .init(x: 0.8, y: 0.28)), PointerSample(time: 5.41, point: .init(x: 0.879, y: 0.22), pressed: true),
-            PointerSample(time: 5.54, point: .init(x: 0.879, y: 0.22)), PointerSample(time: 7.8, point: .init(x: 0.525, y: 0.38), pressed: true),
-            PointerSample(time: 8.12, point: .init(x: 0.525, y: 0.38))
-        ])
-        let video = try await library.files.saveMovie(videoURL, title: "Project walkthrough", pointerData: JSONEncoder().encode(track), options: settings.value.record)
+        let track = try await Folia.movie(to: videoURL, poppy: poppy, iris: Folia.page(.iris))
+        let video = try await library.files.saveMovie(videoURL, title: "Folia walkthrough", pointerData: JSONEncoder().encode(track), options: settings.value.record)
         library.add(video)
         let source = try await VideoAsset.open(library.files.source(video))
-        var project = MovieProject(duration: source.duration, pointer: track, options: settings.value.record)
-        project.frame.set(.blueprint)
-        if CommandLine.arguments.contains("--demo") {
-            project.frame.padding = 13
-            project.frame.corner = 2
-        }
-        project.cursor.halo = true
-        project.cursor.scale = 1.5
-        _ = project.split(at: 3.9)
-        project.overlays = [VideoOverlay(kind: .title, start: 1.2, end: 3.8, center: CGPoint(x: 0.68, y: 0.62), text: "Choose a task")]
+        let project = try Folia.timeline(length: source.duration, track: track, options: settings.value.record)
         let studio = StudioModel(item: video, files: library.files, source: source, pointer: track, project: project, notice: { _ in }, still: { _ in })
         let recipe = try await MoviePipeline.make(source: source, project: project, pointer: track, edge: 1800, fps: 30)
         if CommandLine.arguments.contains("--demo") {
@@ -212,9 +192,9 @@ enum Inspection {
             guard encoded.audio.isEmpty, abs(encoded.duration - source.duration) < 0.04 else { throw UserFailure("Sample export mismatch") }
             log("Editable example and \(encoded.duration) s silent export, \(encoded.size.pixels), verified")
         }
-        studio.previewImage = try await recipe.still(at: 4.28)
-        studio.position = 4.28
-        studio.clipID = project.clips[1].id
+        studio.previewImage = try await recipe.still(at: 2.97)
+        studio.position = 2.97
+        studio.clipID = project.clips[0].id
         studio.panel = .zoom
         studio.zoomID = project.zooms[1].id
         studio.thumbnails = try await source.thumbnails(count: 16).map(\.ns)
@@ -222,22 +202,25 @@ enum Inspection {
         try await Task.sleep(for: .milliseconds(500))
         if screens == nil { try await playerSurface(studio) }
         try await snapshot(StudioView(model: studio), "Video-Editor", 1210, 805, folder)
+        try await snapshot(StudioView(model: studio), "Video-Editor-Dark", 1210, 805, folder, dark: true)
         try await snapshot(StudioView(model: studio), "Zoom-Compact", 875, 615, folder)
         studio.panel = .clip
         try await snapshot(StudioView(model: studio), "Clip", 1050, 735, folder, dark: true)
         studio.panel = .cursor
         try await snapshot(StudioView(model: studio), "Cursor-Compact", 875, 615, folder, dark: true)
         studio.panel = .overlay
-        studio.position = 2.1
-        studio.previewImage = try await recipe.still(at: 2.1)
-        try await snapshot(StudioView(model: studio), "Layers", 1050, 735, folder)
+        studio.clipID = project.clips[1].id
         studio.position = 4.28
         studio.previewImage = try await recipe.still(at: 4.28)
+        try await snapshot(StudioView(model: studio), "Layers", 1050, 735, folder)
+        studio.clipID = project.clips[0].id
+        studio.position = 2.97
+        studio.previewImage = try await recipe.still(at: 2.97)
         studio.panel = .canvas
         try await snapshot(StudioView(model: studio), "Canvas", 1210, 805, folder, dark: true)
         if screens == nil || screens?.contains("Timeline-Detail") == true {
             var detailed = project
-            detailed.frame.set(.vermilion)
+            detailed.frame.set(.poppy)
             detailed.frame.padding = 13
             detailed.frame.corner = 2
             let editor = StudioModel(item: video, files: library.files, source: source, pointer: track, project: detailed, notice: { _ in }, still: { _ in })

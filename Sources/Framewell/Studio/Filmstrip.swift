@@ -108,7 +108,7 @@ struct Filmstrip: View {
             }.font(.system(size: 12, weight: chosen ? .semibold : .medium))
                 .foregroundStyle(chosen ? color : Color.quiet)
                 .padding(.leading, 7).frame(maxWidth: .infinity, alignment: .leading).frame(height: 27)
-                .background(chosen ? color.opacity(0.145) : Color.clear, in: RoundedRectangle(cornerRadius: 4))
+                .background(chosen ? color.opacity(0.145) : Color.clear, in: Capsule(style: .circular))
         }.buttonStyle(RowStyle(radius: 7)).frame(height: h)
             .accessibilityAddTraits(chosen ? .isSelected : [])
     }
@@ -256,10 +256,10 @@ private struct ClipStrip: View {
                 Text(clip.duration.clock(fraction: true) + (clip.rate == 1 ? "" : "  \(clip.rate.formatted())×"))
                     .font(.system(size: 10.5, weight: .semibold).monospacedDigit())
                     .foregroundStyle(.white).padding(.horizontal, 6).padding(.vertical, 2)
-                    .background(.black.opacity(0.62), in: RoundedRectangle(cornerRadius: 4)).padding(.bottom, 5).padding(.leading, 13)
+                    .background(.black.opacity(0.62), in: Capsule(style: .circular)).padding(.bottom, 5).padding(.leading, 13)
             }
-        }.frame(width: width, height: 57).clipShape(RoundedRectangle(cornerRadius: 4))
-            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(selected ? selectionColor : Color.primary.opacity(0.25), lineWidth: selected ? 2.5 : 1))
+        }.frame(width: width, height: 57).clipShape(RoundedRectangle(cornerRadius: 8))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(selected ? selectionColor : Color.primary.opacity(0.25), lineWidth: selected ? 2.5 : 1))
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0).onChanged { value in
                 model.selectClip(index, go: false)
@@ -277,7 +277,7 @@ private struct ClipStrip: View {
     }
 
     private func handle(_ leading: Bool) -> some View {
-        RoundedRectangle(cornerRadius: 3).fill(selectionColor).frame(width: 10, height: 57)
+        RoundedRectangle(cornerRadius: 5).fill(selectionColor).frame(width: 10, height: 57)
             .overlay(Capsule().fill(Color.white).frame(width: 2, height: 17))
             .onHover { hover in if hover { NSCursor.resizeLeftRight.set() } else { NSCursor.arrow.set() } }
             .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global).onChanged { value in

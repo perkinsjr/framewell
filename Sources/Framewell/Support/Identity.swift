@@ -81,7 +81,7 @@ struct FrameFan: View {
 struct Wordmark: View {
     let size: CGFloat
     var body: some View {
-        Text("Framewell").font(.custom("HelveticaNeue-Bold", size: size))
+        Text("Framewell").font(.custom("Inter", fixedSize: size).weight(.bold))
             .tracking(-size * (size > 36 ? 0.061 : 0.041))
             .foregroundStyle(Color.ink).lineLimit(1)
     }
@@ -90,7 +90,7 @@ struct Wordmark: View {
 struct Rule: View {
     var weight: CGFloat = 1.4
     var body: some View {
-        Color.ink.frame(height: weight).accessibilityHidden(true)
+        Color.rule.frame(height: min(1, weight)).accessibilityHidden(true)
     }
 }
 
@@ -121,10 +121,11 @@ struct InlineActionStyle: ButtonStyle {
 }
 
 extension Font {
-    static func indexHeading(_ size: CGFloat) -> Font { .custom("HelveticaNeue-Bold", size: size) }
+    static func indexHeading(_ size: CGFloat) -> Font { .custom("Inter", fixedSize: size).weight(.semibold) }
+    static func editorial(_ size: CGFloat) -> Font { .custom("InstrumentSerif-Italic", fixedSize: size) }
 }
 
-/// The selected section has the same legible fill as the active capture command.
+/// Keep the selected tool visible even when the editor is in the background.
 struct IndexStrip<Item: Hashable, Label: View>: View {
     @Binding var selection: Item
     let items: [Item]
@@ -133,32 +134,35 @@ struct IndexStrip<Item: Hashable, Label: View>: View {
     @ViewBuilder var label: (Item) -> Label
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 3) {
             ForEach(items, id: \.self) { item in
                 let selected = selection == item
-                if item != items.first { Hairline(vertical: true) }
                 Button { selection = item } label: {
                     label(item)
-                        .foregroundStyle(selected ? Color.white : Color.ink)
+                        .foregroundStyle(selected ? Color.brand : Color.quiet)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(selected ? Color.cobalt : .clear)
-                }.buttonStyle(RowStyle(radius: 0))
+                        .background(selected ? Color.selection : .clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }.buttonStyle(RowStyle(radius: 10))
                     .accessibilityLabel(name(item))
                     .accessibilityAddTraits(selected ? .isSelected : [])
                     .help(name(item))
             }
-        }.frame(height: height).background(Color.panel)
+        }.padding(4).frame(height: height).controlSurface(radius: 14, shadow: false)
     }
 }
 
 struct EditorHeading: View {
     let name: String
+    let compact: Bool
     var body: some View {
-        HStack(spacing: 9) {
-            FrameFan(count: 4).frame(width: 36, height: 26)
-            Text(name).font(.indexHeading(22)).tracking(-0.72)
-                .foregroundStyle(Color.ink).accessibilityAddTraits(.isHeader)
-        }.padding(.trailing, 5).fixedSize()
+        if compact {
+            FrameFan(count: 5).frame(width: 43, height: 28)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(name + " editor").accessibilityAddTraits(.isHeader)
+        } else {
+            DisplayHeading(lead: name, accent: "editor", size: 22)
+                .padding(.leading, 3).padding(.trailing, 5)
+        }
     }
 }
 
