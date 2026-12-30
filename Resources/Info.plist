@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleExecutable</key><string>Framewell</string>
+    <key>CFBundleDisplayName</key><string>Framewell</string>
+    <key>CFBundleName</key><string>Framewell</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>CFBundleIdentifier</key><string>app.framewell.mac</string>
+    <key>CFBundleVersion</key><string>4</string>
+    <key>CFBundleShortVersionString</key><string>1.2</string>
+    <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>LSMinimumSystemVersion</key><string>15.0</string>
+    <key>LSApplicationCategoryType</key><string>public.app-category.graphics-design</string>
+    <key>LSUIElement</key><true/>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSMicrophoneUsageDescription</key><string>Include your voice when you turn on the microphone for a recording.</string>
+    <key>NSScreenCaptureUsageDescription</key><string>Capture the screen, window or region you select. Your captures stay on this Mac.</string>
+    <key>NSAudioCaptureUsageDescription</key><string>Record sound from other apps when you enable Mac audio.</string>
+    <key>CFBundleDocumentTypes</key><array>
+      <dict>
+        <key>CFBundleTypeName</key><string>Framewell Project</string>
+        <key>CFBundleTypeRole</key><string>Editor</string>
+        <key>LSHandlerRank</key><string>Owner</string>
+        <key>LSTypeIsPackage</key><true/>
+        <key>LSItemContentTypes</key><array><string>app.framewell.project</string></array>
+      </dict>
+      <dict>
+        <key>CFBundleTypeName</key><string>Image or Movie</string>
+        <key>CFBundleTypeRole</key><string>Editor</string>
+        <key>LSHandlerRank</key><string>Alternate</string>
+        <key>LSItemContentTypes</key><array><string>public.image</string><string>public.movie</string></array>
+      </dict>
+    </array>
+    <key>UTExportedTypeDeclarations</key><array>
+      <dict>
+        <key>UTTypeIdentifier</key><string>app.framewell.project</string>
+        <key>UTTypeDescription</key><string>Framewell Project</string>
+        <key>UTTypeConformsTo</key><array><string>com.apple.package</string></array>
+        <key>UTTypeTagSpecification</key><dict>
+          <key>public.filename-extension</key><array><string>framewell</string></array>
+        </dict>
+      </dict>
+    </array>
+    <key>NSPrincipalClass</key><string>NSApplication</string>
+</dict>
+</plist>
