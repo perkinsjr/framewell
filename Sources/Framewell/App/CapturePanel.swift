@@ -34,25 +34,25 @@ struct CapturePanel: View {
     private var repeatAvailable: Bool { navigation.actions.contains(.repeatArea) }
 
     static func size(canRepeat: Bool) -> CGSize {
-        CGSize(width: 360, height: canRepeat ? 488 : 450)
+        CGSize(width: 312, height: canRepeat ? 404 : 372)
     }
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
-                BrandLockup()
+                BrandLockup(size: 15)
                 Spacer()
                 ToolIcon(hotkeys.conflicts.isEmpty ? "gearshape" : "exclamationmark.triangle", "Settings…") { perform(.settings) }
                 more
-            }.padding(.leading, 6).padding(.trailing, 3).frame(height: 58)
+            }.padding(.leading, 8).frame(height: 44)
             ForEach(navigation.actions) { action in
                 if action == .scroll || action == .history {
-                    Hairline().padding(.horizontal, 10).frame(height: 13)
+                    Hairline().padding(.horizontal, 8).frame(height: 11)
                 }
                 command(action)
             }
             Spacer(minLength: 0)
-            Hairline().padding(.horizontal, 10)
+            Hairline().padding(.horizontal, 8)
             HStack(spacing: 0) {
                 if hasLast {
                     footer("Edit last", "pencil.tip", .edit)
@@ -61,8 +61,8 @@ struct CapturePanel: View {
                     footer("Edit clipboard", "doc.on.clipboard", .clipboard)
                 }
                 footer("Open…", "folder", .open)
-            }.frame(height: 54)
-        }.padding(.horizontal, 10)
+            }.frame(height: 44)
+        }.padding(.horizontal, 8)
             .frame(width: Self.size(canRepeat: repeatAvailable).width, height: Self.size(canRepeat: repeatAvailable).height)
             .foregroundStyle(Color.ink).background(Color.panel)
     }
@@ -80,7 +80,7 @@ struct CapturePanel: View {
             Divider()
             Button("Quit Framewell", systemImage: "power") { perform(.quit) }
         } label: {
-            Image(systemName: "ellipsis").font(.system(size: 15, weight: .medium)).frame(width: 31, height: 31)
+            Image(systemName: "ellipsis").font(.system(size: 14)).frame(width: 28, height: 28)
         }.menuStyle(.button).buttonStyle(RowStyle()).menuIndicator(.hidden).fixedSize()
             .accessibilityLabel("More commands").help("More commands")
     }
@@ -89,11 +89,11 @@ struct CapturePanel: View {
         let active = navigation.selected == action
         return Button { perform(.capture(action)) } label: {
             HStack(spacing: 12) {
-                Image(systemName: action.icon).font(.system(size: 14, weight: .medium))
-                    .frame(width: 19).foregroundStyle(active ? Color.white : action == .recording ? Color.ember : Color.brand)
-                Text(action.label).font(.system(size: 14, weight: .medium)).tracking(-0.18).lineLimit(1)
+                Image(systemName: action.icon).font(.system(size: 14))
+                    .frame(width: 19).foregroundStyle(active ? Color.white : Color.ink)
+                Text(action.label).font(.system(size: 13)).lineLimit(1)
                 if action == .delayed {
-                    Text("\(settings.value.timer)s").font(.system(size: 11, weight: .medium, design: .monospaced)).opacity(0.78)
+                    Text("\(settings.value.timer)s").font(.system(size: 11)).monospacedDigit().opacity(0.78)
                 }
                 Spacer(minLength: 2)
                 if hotkeys.conflicts.contains(action) {
@@ -101,11 +101,12 @@ struct CapturePanel: View {
                         .foregroundStyle(active ? Color.white : Color.ember)
                         .help("Choose a different shortcut in Settings")
                 } else if settings.value.shortcut(action).enabled {
-                    KeyCaps(shortcut: settings.value.shortcut(action), compact: true)
+                    Text(settings.value.shortcut(action).display).font(.system(size: 12)).tracking(1)
+                        .foregroundStyle(active ? Color.white.opacity(0.85) : Color.quiet)
                 }
-            }.padding(.horizontal, 11).frame(height: 38)
+            }.padding(.horizontal, 8).frame(height: 32)
                 .foregroundStyle(active ? Color.white : Color.ink)
-                .background(active ? Color.cobalt : .clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .background(active ? Color.cobalt : .clear, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .contentShape(Rectangle())
         }.buttonStyle(.plain)
             .onHover { inside in
@@ -118,8 +119,8 @@ struct CapturePanel: View {
     private func footer(_ title: String, _ icon: String, _ command: QuickCommand) -> some View {
         Button { perform(command) } label: {
             IconGroupLabel(symbol: icon, title: title)
-                .font(.system(size: 13, weight: .medium)).tracking(-0.2)
-                .frame(maxWidth: .infinity).frame(height: 34)
-        }.buttonStyle(RowStyle(radius: 10))
+                .font(.system(size: 12))
+                .frame(maxWidth: .infinity).frame(height: 28)
+        }.buttonStyle(RowStyle())
     }
 }

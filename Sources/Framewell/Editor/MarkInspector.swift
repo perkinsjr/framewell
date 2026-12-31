@@ -7,8 +7,7 @@ struct MarkInspector: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 15) {
             HStack(spacing: 5) {
-                Image(systemName: tool.icon).font(.system(size: 18, weight: .medium)).foregroundStyle(Color.brand).frame(width: 22)
-                Text(tool.rawValue).font(.indexHeading(22)).tracking(-0.65).padding(.leading, 4)
+                Text(tool.rawValue).font(.heading(13)).frame(minHeight: 28)
                 Spacer()
                 if model.mark != nil {
                     ToolIcon("plus.square.on.square", "Duplicate (⌘D)", action: model.duplicate)

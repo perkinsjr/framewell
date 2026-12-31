@@ -3,338 +3,156 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Framewell — Screen capture and recording for Mac</title>
-  <meta name="description" content="Capture screenshots, annotate images, and edit screen recordings with zooms and cursor effects. Framewell is a free native Mac app that keeps your files on your Mac.">
-  <meta name="theme-color" content="#e6effd">
+  <title>Framewell: polished product demos for Mac</title>
+  <meta name="description" content="Record your screen, add zooms in one click and export. Screenshots and markup are built in. Framewell is a free Mac app and your work stays on your Mac.">
+  <meta name="theme-color" content="#161617">
   <link rel="canonical" href="{{origin}}/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Framewell">
   <meta property="og:url" content="{{origin}}/">
-  <meta property="og:title" content="Framewell — Screen capture for Mac">
-  <meta property="og:description" content="Screenshots, markup, and video editing in a free, native menu bar app. No accounts or uploads.">
+  <meta property="og:title" content="Make polished product demos in minutes">
+  <meta property="og:description" content="Record your screen, add zooms in one click and export. Free for Mac.">
   <meta property="og:image" content="{{socialImage}}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Framewell framing an orange poppy against a powder blue sky">
+  <meta property="og:image:alt" content="The Framewell video editor zoomed in on a calendar invite">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="{{socialImage}}">
   <link rel="icon" type="image/png" href="/assets/icon.png">
   <link rel="apple-touch-icon" href="/assets/icon.png">
-  <link rel="preload" href="/assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/instrument-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/poppy.webp" as="image">
+  <link rel="preload" href="/assets/hanken.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/site.css">
   <script defer src="/site.js"></script>
 </head>
 <body>
-  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="symbols">
-    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4.5 12h15m-6-6 6 6-6 6"/></symbol>
-    <symbol id="out" viewBox="0 0 24 24"><path d="M5.5 18.5 18.5 5.5m-12 0h12v12"/></symbol>
-    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
-    <symbol id="capture" viewBox="0 0 24 24"><path d="M8 3.5H6A2.5 2.5 0 0 0 3.5 6v2M16 3.5h2A2.5 2.5 0 0 1 20.5 6v2M8 20.5H6A2.5 2.5 0 0 1 3.5 18v-2m17 0v2a2.5 2.5 0 0 1-2.5 2.5h-2M12 8v8m-4-4h8"/></symbol>
-    <symbol id="pen" viewBox="0 0 24 24"><path d="m4 16-1 5 5-1L20.5 7.5a2.1 2.1 0 0 0 0-3l-1-1a2.1 2.1 0 0 0-3 0L4 16ZM14 6l4 4M4 16l4 4"/></symbol>
-    <symbol id="time" viewBox="0 0 24 24"><path d="M3.7 9A8.5 8.5 0 1 1 4 16M3 4v5h5m4-2v5l3 2"/></symbol>
-    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .6A11.7 11.7 0 0 0 8.3 23.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.8 0-1.3.4-2.3 1.2-3.2-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.9 0c2.2-1.5 3.2-1.2 3.2-1.2.7 1.6.3 2.8.2 3.1.7.9 1.1 1.9 1.1 3.2 0 4.5-2.7 5.5-5.3 5.8.4.4.8 1.1.8 2.2v3c0 .3.2.7.8.6A11.7 11.7 0 0 0 12 .6Z"/></symbol>
-
-    <symbol id="apple" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M17.05 12.46c.02 3.54 3.11 4.72 3.15 4.74-.03.08-.5 1.69-1.64 3.35-.99 1.44-2.02 2.88-3.64 2.91-1.6.03-2.12-.95-3.95-.95-1.82 0-2.39.92-3.89.98-1.56.06-2.75-1.56-3.75-2.99C1.29 17.56-.27 12.19 1.82 8.56A5.8 5.8 0 0 1 6.74 5.6c1.54-.03 2.98 1.04 3.94 1.04.94 0 2.72-1.29 4.58-1.1.77.04 2.97.31 4.39 2.39-.12.07-2.62 1.53-2.6 4.53ZM14.01 3.63C14.85 2.61 15.42 1.19 15.27 0c-1.23.05-2.73.82-3.61 1.85-.79.91-1.49 2.35-1.3 3.65 1.37.11 2.79-.69 3.65-1.87Z" transform="translate(1 .2) scale(.99)"/></symbol>
-    <symbol id="select" viewBox="0 0 24 24"><path d="M8 4H5a1 1 0 0 0-1 1v3m7-4h2m3 0h3a1 1 0 0 1 1 1v3m0 3v2m0 3v3a1 1 0 0 1-1 1h-3m-3 0h-2m-3 0H5a1 1 0 0 1-1-1v-3m0-3v-2"/></symbol>
-    <symbol id="pointer-arrow" viewBox="0 0 24 24"><path d="M4.5 19.5l15-15m-11 0h11v11"/></symbol>
-    <symbol id="ellipse" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/></symbol>
-    <symbol id="undo" viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M4 10h10a6.5 6.5 0 0 1 6.5 6.5V19"/></symbol>
-    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2.6"/><path d="M15.5 5.5A2.5 2.5 0 0 0 13 3H6a2.5 2.5 0 0 0-2.5 2.5v8A2.5 2.5 0 0 0 6 16"/></symbol>
-    <symbol id="tick" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
-    <symbol id="triangle" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6.5 5.7A1.6 1.6 0 0 1 9 4.33l10.1 6.3a1.6 1.6 0 0 1 0 2.74L9 19.67a1.6 1.6 0 0 1-2.5-1.37z"/></symbol>
-    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
-    <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></symbol>
-    <symbol id="pointer" viewBox="0 0 24 24"><path d="m4 3 5 17 3-7 7-3zM13 13l7.5 7.5"/></symbol>
-    <symbol id="record" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/></symbol>
-    <symbol id="command" viewBox="0 0 24 24"><path d="M9 9h6v6H9zM9 9H6a3 3 0 1 1 3-3zm6 0V6a3 3 0 1 1 3 3zm0 6h3a3 3 0 1 1-3 3zm-6 0v3a3 3 0 1 1-3-3Z"/></symbol>
-    <symbol id="expand-frame" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></symbol>
-  </svg>
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="wrap mast">
-    <a class="brand" href="#" aria-label="Framewell home"><img src="/assets/mark.svg" width="49" height="32" alt="">Framewell</a>
-    <button class="nav-toggle" type="button" hidden aria-expanded="false" aria-label="Menu" aria-controls="main-nav"><span></span><span></span></button>
-    <nav aria-label="Main" id="main-nav">
-      <a href="#features">Features</a>
-      <a href="#shortcuts">Shortcuts</a>
-      <a href="#faq">FAQ</a>
-      <a class="git" href="{{github}}"><svg aria-hidden="true"><use href="#github"/></svg>GitHub<svg aria-hidden="true"><use href="#out"/></svg></a>
-    </nav>
+  <header class="w">
+    <a class="brand" href="/"><img src="/assets/icon.png" width="30" height="30" alt="">Framewell</a>
+    <a href="{{github}}">GitHub</a>
+    <a class="btn small" href="{{download}}">Download</a>
   </header>
-  <main id="main">
-    <section class="hero" aria-labelledby="headline">
-      <div class="hero-inner">
-        <div class="hero-copy">
-          <h1 id="headline">Every detail,<br><em>captured.</em></h1>
-          <p>Take screenshots, mark them up, and edit screen recordings. All in one native Mac app.</p>
-          <div class="actions">
-            <a class="primary" href="{{download}}"><svg aria-hidden="true"><use href="#apple"/></svg>Download for Mac</a>
-            <a class="watch" data-play href="/assets/demo.mp4"><svg aria-hidden="true"><use href="#triangle"/></svg>Watch demo</a>
-          </div>
-          <div class="specs">Free <i></i> macOS 15+ <i></i> <a href="#install">Install guide</a></div>
-        </div>
-        <div id="studio" class="studio" role="group" aria-label="Interactive screenshot example">
-          <div class="sky">
-            <img class="flower" fetchpriority="high" src="/assets/poppy.webp" alt="An orange poppy with translucent petals and a curved stem against a pale blue sky." width="1536" height="1024">
-          </div>
-          <div class="workspace">
-            <div class="selection" role="group" aria-label="Screenshot selection" aria-describedby="studio-help">
-              <canvas aria-hidden="true"></canvas>
-              <span class="size">800 × 564</span>
-              <i data-dir="nw"></i><i data-dir="n"></i><i data-dir="ne"></i><i data-dir="e"></i>
-              <i data-dir="se"></i><i data-dir="s"></i><i data-dir="sw"></i><i data-dir="w"></i>
-              <svg class="mac-pointer" aria-hidden="true" viewBox="0 0 36 44"><path fill="#121316" stroke="white" stroke-width="2.35" stroke-linejoin="round" d="M3 2v34l9.6-9.5 6.6 15.2 6.9-3.1-6.7-15.1H33Z"/></svg>
-            </div>
-            <div class="tools" role="group" aria-label="Try the markup tools">
-              <button type="button" data-tool="move" aria-pressed="true" aria-label="Move or resize"><svg><use href="#select"/></svg></button>
-              <button type="button" data-tool="arrow" aria-pressed="false" aria-label="Draw arrow"><svg><use href="#pointer-arrow"/></svg></button>
-              <button type="button" data-tool="circle" aria-pressed="false" aria-label="Draw ellipse"><svg><use href="#ellipse"/></svg></button>
-              <button type="button" data-tool="pen" aria-pressed="false" aria-label="Freehand"><svg><use href="#pen"/></svg></button>
-              <span></span>
-              <button type="button" class="undo" aria-label="Undo" disabled><svg><use href="#undo"/></svg></button>
-              <button type="button" class="copy" aria-label="Copy selection"><svg><use href="#copy"/></svg><b>Copy</b></button>
-            </div>
-            <div class="message" role="status" aria-live="polite"></div>
-          </div>
-          <p class="sr" id="studio-help">Try the tools on this photograph. Drag the frame or its handles. Use the arrow keys to move or Shift and arrow keys to resize. Choose a drawing tool, then drag inside the frame or press Enter to add a mark. Copy makes a PNG of the selected area.</p>
+
+  <main>
+    <section class="hero w">
+      <h1>Make polished product demos in minutes</h1>
+      <p>Record your screen, add zooms in one click, and export. Screenshots and markup are built in, and it’s all free.</p>
+      <a class="btn" href="{{download}}">Download for Mac</a>
+      <div class="film" data-film>
+        <video muted loop playsinline preload="metadata" width="1936" height="1210" poster="/assets/editor.webp" src="/assets/editor.mp4" aria-label="The Framewell video editor playing a recording that zooms in on a calendar invite"></video>
+        <button type="button" class="toggle" aria-label="Pause the video"></button>
+      </div>
+    </section>
+
+    <section class="zoom">
+      <div class="w">
+        <h2>Nobody has to squint at your recording</h2>
+        <p class="sub">One click adds smooth zooms that follow your clicks. No keyframes and no video editor to learn.</p>
+        <div class="pair" data-film>
+          <figure>
+            <video muted loop playsinline preload="metadata" width="1280" height="800" poster="/assets/raw.webp" src="/assets/raw.mp4" aria-label="A screen recording of a whole calendar, with small text"></video>
+            <figcaption>What you recorded</figcaption>
+          </figure>
+          <figure>
+            <video muted loop playsinline preload="metadata" width="1280" height="800" poster="/assets/zoomed.webp" src="/assets/zoomed.mp4" aria-label="The same recording, zoomed in on the invite being sent"></video>
+            <figcaption>What they see</figcaption>
+          </figure>
+          <button type="button" class="toggle" aria-label="Pause the videos"></button>
         </div>
       </div>
     </section>
 
-    <section class="product wrap" id="features" aria-labelledby="image-title" data-gallery>
-      <div class="explain">
-        <div class="eyebrow"><svg aria-hidden="true"><use href="#capture"/></svg>Screenshots</div>
-        <h2 id="image-title">Make your<br> <em>point.</em></h2>
-        <div class="choices" data-tabs>
-          <div class="tab-list" data-label="Screenshot tools">
-            <a href="#quick-info" data-image="quick"><svg aria-hidden="true"><use href="#capture"/></svg>Capture</a>
-            <a href="#markup-info" data-image="markup"><svg aria-hidden="true"><use href="#pen"/></svg>Markup</a>
-            <a href="#framing-info" data-image="framing"><svg aria-hidden="true"><use href="#layers"/></svg>Canvas</a>
-          </div>
-          <div class="tab-panels">
-            <div id="quick-info">
-              <h3>Capture and copy</h3>
-              <p>Grab an area, a window, a whole display, or a scrolling page. Your screenshot goes straight to the clipboard. Drag the preview into a message or click it to edit.</p>
-            </div>
-            <div id="markup-info" class="current">
-              <h3>Mark up the details</h3>
-              <p>Point with an arrow, number each step, or put a spotlight on one detail. Cover private information with a solid redaction before you share.</p>
-            </div>
-            <div id="framing-info">
-              <h3>Style the canvas</h3>
-              <p>Choose a background, set the padding, and dial in the shadow. Copy the finished image or save an editable project for later.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="panes" aria-live="polite">
-        <figure class="pane pair" id="quick">
-          <a class="window" href="/assets/fw-menu.webp" data-full>
-            <img loading="lazy" width="720" height="976" src="/assets/fw-menu.webp" alt="Framewell’s menu bar panel with the nine capture commands and their shortcuts.">
-          </a>
-          <a class="window" href="/assets/fw-preview.webp" data-full>
-            <img loading="lazy" width="576" height="450" src="/assets/fw-preview.webp" alt="The floating preview includes Copy, Save, Pin, text recognition, and Annotate.">
-          </a>
-        </figure>
-        <figure class="pane current" id="markup">
-          <a class="window" href="/assets/fw-annotate.webp" data-full>
-            <img loading="lazy" width="2320" height="1528" src="/assets/fw-annotate.webp" alt="The native Framewell image editor. A blue arrow and a numbered step point to the next button on a botanical website.">
-          </a>
-        </figure>
-        <figure class="pane" id="framing">
-          <a class="window" href="/assets/fw-canvas.webp" data-full>
-            <img loading="lazy" width="2320" height="1528" src="/assets/fw-canvas.webp" alt="The annotated capture set in a blue gradient with corner, background, and shadow controls.">
-          </a>
-        </figure>
-        <button class="enlarge" type="button" aria-label="Enlarge screenshot" hidden><svg aria-hidden="true"><use href="#expand-frame"/></svg></button>
+    <section class="point w">
+      <h2>Explain a bug in one screenshot</h2>
+      <p class="sub">Add arrows, numbered steps and text, then paste it straight into the ticket.</p>
+      <div class="marks" id="marks">
+        <img src="/assets/order.webp" width="1600" height="1000" loading="lazy" alt="An order page with the customer’s email covered and an arrow pointing to the total. A note says tax isn’t in the total.">
       </div>
     </section>
 
-    <section class="cinema" id="recording" aria-labelledby="record-title" data-gallery>
-      <div class="wrap">
-        <div class="movie-head">
-          <div>
-            <div class="eyebrow"><svg aria-hidden="true"><use href="#record"/></svg>Screen recording</div>
-            <h2 id="record-title">Cut to <em>the good part.</em></h2>
-          </div>
-          <a class="watch" data-play="10.63" href="/assets/demo.mp4#t=10.63"><svg aria-hidden="true"><use href="#triangle"/></svg>See it in motion</a>
-        </div>
-        <div class="movie-row">
-          <div class="panes" aria-live="polite">
-            <figure class="pane" id="choose-source">
-              <a class="window small" href="/assets/fw-options.webp" data-full>
-                <img loading="lazy" width="1076" height="1012" src="/assets/fw-options.webp" alt="Recording setup. Record an area, a window, or a display with optional microphone and Mac audio.">
-              </a>
-            </figure>
-            <figure class="pane current" id="smart">
-              <a class="window" href="/assets/fw-record.webp" data-full>
-                <img loading="lazy" width="2420" height="1666" src="/assets/fw-record.webp" alt="Framewell’s video timeline with two clips, a zoom track, and a map of the area around a click.">
-              </a>
-            </figure>
-            <figure class="pane" id="cursor">
-              <a class="window" href="/assets/fw-cursor.webp" data-full>
-                <img loading="lazy" width="2420" height="1666" src="/assets/fw-cursor.webp" alt="The video editor with cursor size, smoothing, halo, and click animation controls.">
-              </a>
-            </figure>
-            <button class="enlarge" type="button" aria-label="Enlarge video editor" hidden><svg aria-hidden="true"><use href="#expand-frame"/></svg></button>
-          </div>
-          <div class="choices" data-tabs>
-            <div class="tab-list" data-label="Recording tools">
-              <a href="#choose-source-info" data-image="choose-source"><svg aria-hidden="true"><use href="#record"/></svg>Record</a>
-              <a href="#smart-info" data-image="smart"><svg aria-hidden="true"><use href="#zoom"/></svg>Zoom</a>
-              <a href="#cursor-info" data-image="cursor"><svg aria-hidden="true"><use href="#pointer"/></svg>Cursor</a>
-            </div>
-            <div class="tab-panels">
-              <div id="choose-source-info">
-                <h3>Record what matters</h3>
-                <p>Pick a window, an area, or the entire display. Include your voice, your Mac’s audio, or both. Pause when you need a moment.</p>
-              </div>
-              <div id="smart-info" class="current">
-                <h3>Zoom in on a click</h3>
-                <p>Smart zooms follow the clicks in your recording. Adjust the focus and timing, trim the pauses, and arrange clips on one timeline.</p>
-              </div>
-              <div id="cursor-info">
-                <h3>Fine-tune the cursor</h3>
-                <p>Smooth out a shaky pointer, change its size, or add a halo. Finish with titles and audio, then export an MP4 or a looping GIF.</p>
-              </div>
-            </div>
-          </div>
-        </div>
+    <section class="dress w">
+      <h2>Turn a plain screenshot into a launch image</h2>
+      <p class="sub">Add a background, padding and a shadow. It’s ready for your site, your changelog or your next post.</p>
+      <div class="compare" id="compare">
+        <img src="/assets/launch.webp" width="1888" height="1288" loading="lazy" alt="A chart of listeners on an orange gradient with rounded corners and a shadow">
+        <div class="plain"><img src="/assets/chart.webp" width="1600" height="1000" loading="lazy" alt="The same chart as a plain screenshot"></div>
+        <div class="bar"><i><svg viewBox="0 0 26 26" aria-hidden="true"><path d="m9 7-6 6 6 6M17 7l6 6-6 6"/></svg></i></div>
+        <input type="range" min="0" max="100" value="50" aria-label="Compare the plain screenshot with the finished one">
       </div>
     </section>
 
-    <section class="library wrap" aria-labelledby="history-title">
-      <div class="explain">
-        <div class="eyebrow"><svg aria-hidden="true"><use href="#time"/></svg>Local history</div>
-        <h2 id="history-title">Still on<br> your Mac.</h2>
-        <p>Find yesterday’s screenshot by name, date, or size. Framewell keeps seven days of captures and edits by default. Save a project to keep it longer.</p>
-        <p>No account. No uploads.</p>
-        <a class="text-link" href="#shortcuts">See all nine shortcuts<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    <section class="tiles w" aria-label="More features">
+      <div class="tile wide long">
+        <h3>Save a long page as one image</h3>
+        <div class="page" aria-hidden="true"><div>
+          <b>Ten ways to roast a carrot</b>
+          <p>Start hot, finish slow, and stop peeling them.</p>
+          <i class="orange"></i>
+          <p>The skin is where the flavor lives. Scrub, halve, and keep the green tops for later.</p>
+          <i class="green"></i>
+          <b class="sm">Honey and chili</b>
+          <p>Warm the honey first so it coats evenly, then add the chili in the last five minutes.</p>
+          <i class="yellow"></i>
+          <b class="sm">Brown butter</b>
+          <p>Let it foam, let it settle, and pour it over at the table.</p>
+          <i class="brown"></i>
+          <p>Serve straight from the pan.</p>
+        </div></div>
+        <span class="window"></span>
       </div>
-      <div class="library-visual panes">
-        <a class="window" href="/assets/fw-history.webp" data-full><img loading="lazy" width="2064" height="1468" src="/assets/fw-history.webp" alt="Framewell’s local history showing screenshots, a scrolling capture, and a recording grouped by day."></a>
-        <button class="enlarge" type="button" aria-label="Enlarge capture history" hidden><svg aria-hidden="true"><use href="#expand-frame"/></svg></button>
+      <div class="tile mid text">
+        <h3>Copy text you can’t select</h3>
+        <div class="sign"><mark>Open late</mark><br><mark>Thu to Sun</mark></div>
+        <div class="toast">Copied “Open late Thu to Sun”</div>
+      </div>
+      <div class="tile hide">
+        <h3>Hide private details before you share</h3>
+        <dl><div><dt>Card</dt><dd></dd></div><div><dt>Email</dt><dd></dd></div><div><dt>Salary</dt><dd></dd></div></dl>
+      </div>
+      <div class="tile pin">
+        <h3>Keep a reference in view while you work</h3>
+        <pre aria-hidden="true"><i>struct</i> <b>Chart</b>: View {
+  <i>var</i> body: some View {
+    Line(listeners)
+      .stroke(.blue)
+      .fill(.sky)
+    Total(36_612)
+  }
+}</pre>
+        <img src="/assets/chart.webp" width="1600" height="1000" loading="lazy" alt="">
+      </div>
+      <div class="tile gif">
+        <h3>Export a video or a looping GIF</h3>
+        <div aria-hidden="true">MP4<br>GIF</div>
+      </div>
+      <div class="tile wide audio">
+        <h3>Record your voice and your Mac’s sound</h3>
+      </div>
+      <div class="tile mid cursor">
+        <h3>Smooth out a jittery cursor</h3>
+        <svg viewBox="0 0 1440 560" fill="none" role="img" aria-label="A jittery cursor path next to the same path smoothed by Framewell">
+          <path class="raw"/><path class="smooth"/>
+          <g><path d="M0 0v132l34-33 24 55 27-11.500-24-53H111Z"/></g>
+        </svg>
       </div>
     </section>
 
-    <section class="wrap keyboard" id="shortcuts" aria-labelledby="shortcut-title">
-      <div>
-        <div class="eyebrow"><svg aria-hidden="true"><use href="#command"/></svg>Shortcuts</div>
-        <h2 id="shortcut-title">Under your <em>fingertips.</em></h2>
-        <p>Hold Control and Option, then press a number. Your macOS screenshot shortcuts stay exactly as they are.</p>
-      </div>
-      <div class="keydeck">
-        <div class="caps" aria-hidden="true">
-          <span class="mod"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>control</span>
-          <span class="mod"><svg viewBox="0 0 24 24"><path d="M3 5h4l10 14h4M14 5h7"/></svg>option</span>
-          <span id="number">1</span>
-        </div>
-        <div class="key-picker">
-          <button type="button" aria-label="Previous shortcut"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
-          <span aria-live="polite" aria-atomic="true"><span class="sr" id="chord">Control Option 1, </span><span id="action">Capture an area</span></span>
-          <button type="button" aria-label="Next shortcut"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
-        </div>
-      </div>
-      <div class="key-table">
-        <dl aria-label="All nine shortcuts">
-          <div><dt>Capture an area</dt><dd>⌃ ⌥ 1</dd></div>
-          <div><dt>Capture a window</dt><dd>⌃ ⌥ 2</dd></div>
-          <div><dt>Capture a display</dt><dd>⌃ ⌥ 3</dd></div>
-          <div><dt>Scrolling capture</dt><dd>⌃ ⌥ 4</dd></div>
-          <div><dt>Start or stop recording</dt><dd>⌃ ⌥ 5</dd></div>
-          <div><dt>Copy text or a QR code</dt><dd>⌃ ⌥ 6</dd></div>
-          <div><dt>Open capture history</dt><dd>⌃ ⌥ 7</dd></div>
-          <div><dt>Repeat the last area</dt><dd>⌃ ⌥ 8</dd></div>
-          <div><dt>Timed capture</dt><dd>⌃ ⌥ 9</dd></div>
-        </dl>
-        <p>Change or disable any of these in Framewell’s Settings under Shortcuts.</p>
-      </div>
+    <section class="stay">
+      <h2>Your work stays on your Mac</h2>
+      <p class="sub">No account, no uploads and no analytics.</p>
+      <div class="w"><img src="/assets/history.webp" width="2064" height="1468" loading="lazy" alt="Capture history in Framewell, with recordings and screenshots kept on the Mac"></div>
     </section>
 
-    <section class="wrap questions" id="faq" aria-labelledby="faq-title">
-      <div>
-        <h2 id="faq-title">Questions?</h2>
-        <a class="text-link" href="{{github}}/issues">Get help on GitHub<svg aria-hidden="true"><use href="#out"/></svg></a>
-      </div>
-      <div class="answers" data-tabs>
-        <div class="tab-list" data-label="Frequently asked questions">
-          <a href="#pricing">Pricing</a>
-          <a href="#macs">Macs</a>
-          <a href="#permissions">Permissions</a>
-          <a href="#files">Files</a>
-          <a href="#install">Install</a>
-        </div>
-        <div class="tab-panels">
-          <div id="pricing" class="current">
-            <h3>Is Framewell free?</h3>
-            <p>Yes. All capture and editing tools are included. There’s no sign-in or subscription. You can also <a href="{{github}}">read the source on GitHub</a>.</p>
-          </div>
-          <div id="macs">
-            <h3>Which Macs does it support?</h3>
-            <p>The same download runs on Apple silicon and Intel Macs with macOS 15 or later. Framewell lives in your menu bar. Look for the overlapping frames at the top of your screen.</p>
-          </div>
-          <div id="permissions">
-            <h3>What permissions does it need?</h3>
-            <p>Enable Screen &amp; System Audio Recording to capture other apps. Microphone access is optional. You can crop the poppy on the welcome screen, open a file or choose <strong>Try sample</strong> before granting either permission.</p>
-          </div>
-          <div id="files">
-            <h3>Where do my files go?</h3>
-            <p>Framewell stores originals and edits in a local library on this Mac. Text recognition also runs locally. You can change history retention in Settings. Universal Clipboard and synced folders follow your Mac’s settings.</p>
-            <p>History and editable projects contain the originals, even after redaction. Share a flattened image or exported movie when you need to keep details private.</p>
-          </div>
-          <div id="install">
-            <h3>How do I install Framewell?</h3>
-            <ol>
-              <li>Double-click <strong>Framewell.zip</strong> if your browser didn’t unzip it.</li>
-              <li>Quit Framewell if it’s open, then drag the app into <strong>Applications</strong>.</li>
-              <li>Open Framewell, then click the overlapping frames in your menu bar.</li>
-            </ol>
-          </div>
-        </div>
-      </div>
-    </section>
-    <section class="takeaway" aria-labelledby="get-title">
-      <div class="wrap">
-        <div class="iris" aria-hidden="true"><img src="/assets/iris.webp" loading="lazy" width="1536" height="1024" alt=""></div>
-        <div class="closing">
-          <img src="/assets/icon.png" width="90" height="90" loading="lazy" alt="">
-          <h2 id="get-title">Get <em>Framewell.</em></h2>
-          <div class="actions">
-            <a href="{{download}}" class="primary"><svg aria-hidden="true"><use href="#apple"/></svg>Download for Mac</a>
-          </div>
-          <div class="specs"><a href="{{releaseURL}}">Version {{version}}</a><i></i>{{size}}<i></i><a href="#install">Install guide</a></div>
-        </div>
-      </div>
+    <section class="end w">
+      <h2>Every feature, free</h2>
+      <a class="btn" href="{{download}}">Download for Mac</a>
+      <p>No trial, no subscription, no watermark. macOS 15 or later.</p>
     </section>
   </main>
-  <footer class="wrap">
-    <a href="#" class="brand" aria-label="Framewell, back to top"><img src="/assets/mark.svg" width="42" height="28" alt="">Framewell</a>
-    <nav aria-label="Footer">
-      <a href="{{releaseURL}}">Release notes</a><a href="{{github}}/issues">Support</a><a href="{{github}}">GitHub<svg aria-hidden="true"><use href="#out"/></svg></a>
-    </nav>
+
+  <footer class="w">
+    <span>Framewell</span>
+    <a href="{{github}}#readme">Help</a>
+    <a href="{{github}}/releases">Releases</a>
+    <a href="{{github}}">GitHub</a>
   </footer>
-  <dialog id="viewer" aria-label="Framewell screenshot">
-    <button class="close" type="button" aria-label="Close preview" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
-    <div class="view-options">
-      <button type="button">Fit to screen</button>
-      <span>Swipe to explore</span>
-    </div>
-    <div class="contents" tabindex="0" role="group" aria-label="Image preview"></div>
-  </dialog>
-  <dialog id="demo" aria-label="Framewell product demo">
-    <button class="close" type="button" aria-label="Close demo" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
-    <video controls playsinline preload="none" data-src="/assets/demo.mp4?film=3" width="1920" height="1080" aria-label="Framewell on Mac, a 24-second product film">
-      <track kind="captions" src="/assets/film.vtt" srclang="en" label="English">
-    </video>
-    <div class="chapters" role="group" aria-label="Jump to a chapter">
-      <button type="button" data-time="0" aria-pressed="true"><span>00:00</span>Capture</button>
-      <button type="button" data-time="4.2" aria-pressed="false"><span>00:04</span>Markup</button>
-      <button type="button" data-time="10.63" aria-pressed="false"><span>00:11</span>Record</button>
-      <button type="button" data-time="15.7" aria-pressed="false"><span>00:16</span>Edit</button>
-      <button type="button" data-time="19.97" aria-pressed="false"><span>00:20</span>Export</button>
-    </div>
-    <p class="sr">A screenshot of a botanical site opens in the image editor. A curved arrow and a numbered step point to the next button. In a screen recording, Framewell zooms into the click. The video editor shows the zoom track, cursor controls, and MP4 and GIF export.</p>
-  </dialog>
 </body>
 </html>

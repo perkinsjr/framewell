@@ -1,16 +1,16 @@
 # Framewell website
 
-The landing page lets visitors crop, annotate, and copy a local sample image. It never asks to capture the visitor’s display. If a browser blocks clipboard access, the Copy button downloads the selected area as a PNG.
+The page shows what the app makes. Its pictures and films come from the app itself, except the small illustrations in the feature tiles, which are HTML and CSS in [index.html](public/index.html).
 
-The [24-second film](public/assets/demo.mp4) combines native Framewell windows, a zoom and cursor export from the app, and staged interactions on a botanical website. It has an original score and [English captions](public/assets/film.vtt). The video loads when a visitor presses play. When replacing the film, update the captions, chapter times, and the direct link to the recording chapter in [index.html](public/index.html).
+To refresh the pictures, run the debug app with `--inspect <directory> --site --active` on a Mac. It writes the video editor frames, the recording with and without zooms, and the marked up and dressed screenshots. Convert the pictures to WebP and the films to H.264 MP4 with the same names as in [assets](public/assets). The films have no sound. They play while they are on screen, and stay on their first frame when a visitor prefers reduced motion.
 
-The server uses Node.js 24 and its standard library. All assets are served locally, including [Inter](public/assets/inter-license.txt) and [Instrument Serif](public/assets/instrument-license.txt).
+The server uses Node.js 24 and its standard library. All assets are served locally, including [Hanken Grotesk](public/assets/hanken-license.txt).
 
 From this directory, run `node --test server.test.mjs` to check the landing page, release links, and streaming responses. Run `node server.mjs` to serve it on port 8080, or set `PORT` to use another port. The health check is `GET /healthz`.
 
 ## Layout checks
 
-[The browser test](tests/layout.mjs) compares the position of controls and the page before and after each interaction. It runs on Chromium and WebKit with desktop, tablet, and phone viewports. From this directory, run the following in the development environment.
+[The browser test](tests/layout.mjs) checks that nothing overflows or is stretched, that the films play, pause and respect reduced motion, and that the comparison slider works. It runs on Chromium and WebKit with desktop, tablet, and phone viewports. From this directory, run the following in the development environment.
 
 ```sh
 npm install --no-save --no-package-lock playwright
@@ -18,7 +18,7 @@ npx playwright install chromium webkit
 node tests/layout.mjs
 ```
 
-The test starts its own temporary server. Set `BASE_URL` to check a deployment, or `CHROME_PATH` to use an installed Chrome binary. Playwright is only needed for this test.
+The test starts its own temporary server. Set `BASE_URL` to check a deployment, `BROWSERS=chromium` to use one browser, or `CHROME_PATH` to use an installed Chrome binary. Playwright is only needed for this test.
 
 ## Publishing a release
 

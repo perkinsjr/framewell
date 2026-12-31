@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ExportPanel: View {
-    static let size = CGSize(width: 480, height: 439)
+    static let size = CGSize(width: 480, height: 388)
     @ObservedObject var model: StudioModel
     @State private var preview: CGImage?
     @State private var failed = false
@@ -11,11 +11,11 @@ struct ExportPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                DisplayHeading(lead: "Export", accent: video ? "video" : "GIF", size: 30)
+                DialogHeading(title: video ? "Export video" : "Export GIF")
                 Spacer()
-                IndexStrip(selection: $model.exportOptions.format, items: MovieFormat.allCases, height: 37, name: { $0.rawValue }) { format in
+                IndexStrip(selection: $model.exportOptions.format, items: MovieFormat.allCases, height: 28, name: { $0.rawValue }) { format in
                     Text(format.rawValue).font(.system(size: 12, weight: .semibold)).frame(maxWidth: .infinity)
-                }.frame(width: 141).disabled(model.isExporting)
+                }.frame(width: 124).disabled(model.isExporting)
             }.padding(.bottom, 16)
             HStack(spacing: 17) {
                 ZStack {
@@ -26,10 +26,10 @@ struct ExportPanel: View {
                         Image(systemName: "film").font(.title2).foregroundStyle(Color.quiet)
                     } else { ProgressView().controlSize(.small) }
                 }.frame(width: 147, height: 98)
-                    .clipShape(RoundedRectangle(cornerRadius: 9))
-                    .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(Color.rule, lineWidth: 0.8))
+                    .clipShape(RoundedRectangle(cornerRadius: 5))
+                    .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Color.rule, lineWidth: 0.8))
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(model.item.title).font(.system(size: 15, weight: .semibold))
+                    Text(model.item.title).font(.system(size: 13, weight: .semibold))
                         .lineLimit(2).truncationMode(.middle)
                     IconGroupLabel(symbol: "aspectratio", title: model.outputSize.pixels + " px", size: 12)
                         .foregroundStyle(Color.quiet)

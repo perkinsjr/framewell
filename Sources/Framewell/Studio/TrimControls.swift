@@ -72,7 +72,7 @@ struct RangeSliders: View {
                 let a = (start / duration).clamped(0, 1) * track + 7
                 let b = (end / duration).clamped(0, 1) * track + 7
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Color.adaptive(0xD6D5CE, 0x505053)).frame(height: 4)
+                    Capsule().fill(Color.rail).frame(height: 4)
                     Capsule().fill(Color.brand).frame(width: max(0, b - a), height: 4).offset(x: a)
                     handle.offset(x: a - 7)
                     handle.offset(x: b - 7)

@@ -48,12 +48,12 @@ struct Filmstrip: View {
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
             VStack(alignment: .leading, spacing: rowGap) {
-                Text("Timeline").font(.indexHeading(14)).tracking(-0.38).foregroundStyle(Color.ink)
-                    .frame(height: ruleHeight).padding(.leading, 9)
-                lane("Video", icon: "film", panel: .clip, h: filmHeight, color: .brand)
-                lane("Zoom", icon: "plus.magnifyingglass", panel: .zoom, h: laneHeight, color: .brand)
-                lane("Layers", icon: "square.3.layers.3d", panel: .overlay, h: laneHeight, color: .ember)
-                if hasAudio { lane("Audio", icon: "waveform", panel: .audio, h: 32, color: .iris) }
+                Color.clear
+                    .frame(height: ruleHeight)
+                lane("Video", icon: "film", panel: .clip, h: filmHeight)
+                lane("Zoom", icon: "plus.magnifyingglass", panel: .zoom, h: laneHeight)
+                lane("Layers", icon: "square.3.layers.3d", panel: .overlay, h: laneHeight)
+                if hasAudio { lane("Audio", icon: "waveform", panel: .audio, h: 32) }
             }.frame(width: 82).padding(.horizontal, 8)
             Hairline(vertical: true)
             GeometryReader { geometry in
@@ -99,17 +99,17 @@ struct Filmstrip: View {
         }.allowsWindowActivationEvents().frame(height: totalHeight + 15).background(Color.panel)
     }
 
-    private func lane(_ title: String, icon: String, panel: StudioPanel, h: CGFloat, color: Color) -> some View {
+    private func lane(_ title: String, icon: String, panel: StudioPanel, h: CGFloat) -> some View {
         let chosen = model.panel == panel
         return Button { model.panel = panel } label: {
             HStack(spacing: 6) {
-                Image(systemName: icon).font(.system(size: 12, weight: .semibold)).frame(width: 15).foregroundStyle(color)
+                Image(systemName: icon).font(.system(size: 11.5)).frame(width: 15)
                 Text(title).lineLimit(1)
-            }.font(.system(size: 12, weight: chosen ? .semibold : .medium))
-                .foregroundStyle(chosen ? color : Color.quiet)
+            }.font(.system(size: 11.5, weight: chosen ? .semibold : .regular))
+                .foregroundStyle(chosen ? Color.ink : Color.quiet)
                 .padding(.leading, 7).frame(maxWidth: .infinity, alignment: .leading).frame(height: 27)
-                .background(chosen ? color.opacity(0.145) : Color.clear, in: Capsule(style: .circular))
-        }.buttonStyle(RowStyle(radius: 7)).frame(height: h)
+                .background(chosen ? Color.subtle : Color.clear, in: RoundedRectangle(cornerRadius: 5))
+        }.buttonStyle(RowStyle(radius: 5)).frame(height: h)
             .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 
@@ -165,7 +165,7 @@ struct Filmstrip: View {
                 context.stroke(line, with: .color(Color.quiet.opacity(i % 5 == 0 ? 0.68 : 0.34)), lineWidth: 0.85)
                 if i % 5 == 0, x >= left {
                     let time = value.clock(fraction: step < 1)
-                    let label = context.resolve(Text(time).font(.system(size: 10.5, weight: .medium, design: .monospaced)).foregroundColor(Color.quiet))
+                    let label = context.resolve(Text(time).font(.system(size: 10).monospacedDigit()).foregroundColor(Color.quiet))
                     if x + 1 + label.measure(in: CGSize(width: 150, height: ruleHeight)).width < right {
                         context.draw(label, at: CGPoint(x: x + 1, y: 5), anchor: .topLeading)
                     }
@@ -256,10 +256,10 @@ private struct ClipStrip: View {
                 Text(clip.duration.clock(fraction: true) + (clip.rate == 1 ? "" : "  \(clip.rate.formatted())×"))
                     .font(.system(size: 10.5, weight: .semibold).monospacedDigit())
                     .foregroundStyle(.white).padding(.horizontal, 6).padding(.vertical, 2)
-                    .background(.black.opacity(0.62), in: Capsule(style: .circular)).padding(.bottom, 5).padding(.leading, 13)
+                    .background(.black.opacity(0.62), in: RoundedRectangle(cornerRadius: 4)).padding(.bottom, 5).padding(.leading, 13)
             }
-        }.frame(width: width, height: 57).clipShape(RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(selected ? selectionColor : Color.primary.opacity(0.25), lineWidth: selected ? 2.5 : 1))
+        }.frame(width: width, height: 57).clipShape(RoundedRectangle(cornerRadius: 5))
+            .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(selected ? selectionColor : Color.primary.opacity(0.2), lineWidth: selected ? 2 : 1))
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0).onChanged { value in
                 model.selectClip(index, go: false)
@@ -277,7 +277,7 @@ private struct ClipStrip: View {
     }
 
     private func handle(_ leading: Bool) -> some View {
-        RoundedRectangle(cornerRadius: 5).fill(selectionColor).frame(width: 10, height: 57)
+        RoundedRectangle(cornerRadius: 4).fill(selectionColor).frame(width: 10, height: 57)
             .overlay(Capsule().fill(Color.white).frame(width: 2, height: 17))
             .onHover { hover in if hover { NSCursor.resizeLeftRight.set() } else { NSCursor.arrow.set() } }
             .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global).onChanged { value in

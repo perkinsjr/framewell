@@ -11,22 +11,18 @@ struct ImageEditor: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let compact = proxy.size.width < 1070
+            let compact = proxy.size.width < 1060
             VStack(spacing: 0) {
                 toolbar(compact: compact)
-                Rule()
                 HStack(spacing: 0) {
                     VStack(spacing: 0) {
-                        VStack(spacing: 0) {
-                            MarkPalette(model: model, reveal: { showInspector = true })
-                            workspace
-                        }.background(WorkspaceBackdrop())
+                        workspace.background(Color.stage)
                         Hairline()
                         status(compact: compact)
                     }
                     if showInspector {
                         Hairline(vertical: true)
-                        inspector.frame(width: compact ? 253 : 275).transition(.move(edge: .trailing).combined(with: .opacity))
+                        inspector.frame(width: compact ? 244 : 260).transition(.move(edge: .trailing).combined(with: .opacity))
                     }
                 }.clipped()
             }
@@ -49,7 +45,7 @@ struct ImageEditor: View {
             } isTargeted: { dropTarget = $0 }
             .overlay {
                 if dropTarget {
-                    RoundedRectangle(cornerRadius: 12).inset(by: 8)
+                    RoundedRectangle(cornerRadius: 8).inset(by: 6)
                         .fill(Color.brand.opacity(0.07))
                         .strokeBorder(Color.brand, style: StrokeStyle(lineWidth: 2, dash: [6,4]))
                         .allowsHitTesting(false)
@@ -58,63 +54,61 @@ struct ImageEditor: View {
     }
 
     private func toolbar(compact: Bool) -> some View {
-        HStack(spacing: 4) {
-            EditorHeading(name: "Image", compact: compact)
-            ToolDivider()
+        WindowBar {
+            BarTitle(name: model.item.title) {
+                DocumentState(failed: model.saveError, redacted: false, compact: true)
+            }.frame(minWidth: 44, maxWidth: compact ? 92 : 132, alignment: .leading).padding(.trailing, 4)
             ToolIcon("arrow.uturn.backward", "Undo (⌘Z)", action: model.undo).disabled(!model.canUndo)
             ToolIcon("arrow.uturn.forward", "Redo (⇧⌘Z)", action: model.redo).disabled(!model.canRedo)
             ToolDivider()
-            ToolIcon("rotate.left", "Rotate left") { model.commit { $0.turns = ($0.turns + 3) % 4 }; model.fit() }
-            ToolIcon("rotate.right", "Rotate right") { model.commit { $0.turns = ($0.turns + 1) % 4 }; model.fit() }
-            ToolIcon("arrow.left.and.right.righttriangle.left.righttriangle.right", "Flip horizontally") { model.commit { $0.flip.toggle() } }
-            if compact {
-                ToolIcon("arrow.up.left.and.arrow.down.right", "Resize export") { resize = true }
-            } else {
-                Button { resize = true } label: { IconGroupLabel(symbol: "arrow.up.left.and.arrow.down.right", title: "Resize") }
-                    .buttonStyle(SoftButtonStyle(height: 31, bordered: false))
-            }
-            ToolDivider()
-            ToolIcon("text.viewfinder", "Copy text or QR code", action: model.ocr).disabled(model.busy)
-            ToolIcon("pin", "Pin above windows", action: model.pin).disabled(model.busy)
-            Spacer(minLength: 4)
+            MarkPalette(model: model, compact: compact, reveal: { showInspector = true })
+            Spacer(minLength: 2)
             if model.busy { ProgressView().controlSize(.small).padding(.horizontal, 4) }
-            if compact {
-                ToolIcon("doc.badge.plus", "Save an editable project (⇧⌘S)", action: saveEditable)
-            } else {
-                Button(action: saveEditable) { IconGroupLabel(symbol: "doc.badge.plus", title: "Save project…") }
-                    .buttonStyle(SoftButtonStyle(height: 32, bordered: false))
-                    .help("Save an editable project outside history (⇧⌘S)")
-            }
-            ToolDivider()
-            HStack(spacing: 8) {
-                Button(action: model.copy) { IconGroupLabel(symbol: "doc.on.doc", title: "Copy") }
-                    .buttonStyle(SoftButtonStyle()).help("Copy edited image (⌘C)")
-                ChoiceMenu(title: "Export format", choice: $model.format, options: [UTType.png, .jpeg, .tiff]) { type in
-                    type == .jpeg ? "JPEG" : type == .tiff ? "TIFF" : "PNG"
+            more
+            HStack(spacing: 6) {
+                if compact {
+                    ToolIcon("doc.on.doc", "Copy edited image (⌘C)", action: model.copy)
+                } else {
+                    Button("Copy", action: model.copy).buttonStyle(SoftButtonStyle()).help("Copy edited image (⌘C)")
                 }
-                Button(action: model.save) { IconGroupLabel(symbol: "square.and.arrow.down", title: "Save as…") }
-                    .buttonStyle(PrimaryStyle()).help("Save the edited image (⌘S)")
-            }.disabled(model.busy)
+                Button("Save as…", action: model.save).buttonStyle(PrimaryStyle()).help("Save the edited image (⌘S)")
+            }.fixedSize().disabled(model.busy)
             ToolIcon("sidebar.right", showInspector ? "Hide inspector" : "Show inspector", selected: showInspector) {
                 withAnimation(reduce ? nil : .smooth(duration: 0.19)) { showInspector.toggle() }
-            }.padding(.leading, 6)
-        }.padding(.horizontal, 15).frame(height: 55)
+            }.padding(.leading, 2)
+        }
+    }
+
+    private var more: some View {
+        Menu {
+            Button("Rotate Left", systemImage: "rotate.left") { model.commit { $0.turns = ($0.turns + 3) % 4 }; model.fit() }
+            Button("Rotate Right", systemImage: "rotate.right") { model.commit { $0.turns = ($0.turns + 1) % 4 }; model.fit() }
+            Button("Flip Horizontally", systemImage: "arrow.left.and.right.righttriangle.left.righttriangle.right") { model.commit { $0.flip.toggle() } }
+            Button("Resize Export…", systemImage: "arrow.up.left.and.arrow.down.right") { resize = true }
+            Divider()
+            Button("Copy Text or QR Code", systemImage: "text.viewfinder", action: model.ocr).disabled(model.busy)
+            Button("Pin Above Windows", systemImage: "pin", action: model.pin).disabled(model.busy)
+            Divider()
+            Button("Save Editable Project…", systemImage: "doc.badge.plus", action: saveEditable)
+        } label: {
+            Image(systemName: "ellipsis").font(.system(size: 14)).foregroundStyle(Color.ink).frame(width: 28, height: 28)
+        }.menuStyle(.button).buttonStyle(RowStyle()).menuIndicator(.hidden).fixedSize()
+            .help("Rotate, resize, pin and more").accessibilityLabel("More image commands")
     }
 
     private var inspector: some View {
         VStack(spacing: 0) {
-            IndexStrip(selection: $model.frameTab, items: [false, true], height: 39,
-                         name: { $0 ? "Canvas" : "Markup" }) { frame in
-                IconGroupLabel(symbol: frame ? "rectangle.inset.filled" : "pencil.tip", title: frame ? "Canvas" : "Markup")
-                    .font(.system(size: 12.5, weight: .semibold))
-            }.padding(.horizontal, 13).padding(.top, 13)
+            IndexStrip(selection: $model.frameTab, items: [false, true],
+                       name: { $0 ? "Canvas" : "Markup" }) { frame in
+                Text(frame ? "Canvas" : "Markup").font(.system(size: 12, weight: .medium))
+            }.padding(.horizontal, 14).padding(.top, 14)
             ScrollView {
-                VStack(alignment: .leading, spacing: 17) {
+                VStack(alignment: .leading, spacing: 15) {
                     if model.frameTab {
                         BackgroundControls(style: model.framing)
                         Button { model.commit { $0.style = FrameStyle() } } label: {
                             IconGroupLabel(symbol: "arrow.counterclockwise", title: "Reset canvas")
-                        }.buttonStyle(SoftButtonStyle(height: 30, wide: true))
+                        }.buttonStyle(SoftButtonStyle(wide: true))
                             .disabled(model.document.style == FrameStyle())
                     } else {
                         MarkInspector(model: model)
@@ -126,7 +120,7 @@ struct ImageEditor: View {
                         } label: { IconGroupLabel(symbol: "crop", title: "Restore uncropped image") }
                             .buttonStyle(SoftButtonStyle(height: 30, wide: true))
                     }
-                }.padding(.horizontal, 19).padding(.bottom, 19).padding(.top, 15)
+                }.padding(14)
             }.id(model.frameTab)
         }.background(Color.panel)
     }
@@ -134,15 +128,17 @@ struct ImageEditor: View {
     private func status(compact: Bool) -> some View {
         HStack(spacing: 11) {
             Button { resize = true } label: {
-                Text(model.size.pixels + " px").font(.system(size: 12, weight: .medium)).monospacedDigit().padding(.horizontal, 5).frame(height: 27)
-            }.buttonStyle(RowStyle(radius: 6)).help("Resize exported image")
-            Hairline(vertical: true).frame(height: 14)
+                Text(model.size.pixels + " px").font(.system(size: 11)).monospacedDigit().padding(.horizontal, 5).frame(height: 27)
+            }.buttonStyle(RowStyle(radius: 5)).help("Resize exported image")
             DocumentState(failed: model.saveError, redacted: model.document.marks.contains { $0.tool == .redact }, compact: compact)
             Spacer(minLength: 4)
+            ChoiceMenu(title: "Export format", choice: $model.format, options: [UTType.png, .jpeg, .tiff], compact: true) { type in
+                type == .jpeg ? "JPEG" : type == .tiff ? "TIFF" : "PNG"
+            }.disabled(model.busy)
             HStack(spacing: 5) {
                 Image(systemName: "hand.draw")
                 Text("Drag PNG")
-            }.font(.system(size: 12, weight: .medium)).foregroundStyle(Color.brand)
+            }.font(.system(size: 11, weight: .medium)).foregroundStyle(Color.ink)
                 .contentShape(Rectangle()).onDrag { model.drag() }.help("Drag the edited PNG to another app")
             Hairline(vertical: true).frame(height: 14)
             HStack(spacing: 0) {
@@ -156,17 +152,18 @@ struct ImageEditor: View {
                     }
                 } label: {
                     Text("\(Int((model.zoom * 100).rounded()))%").monospacedDigit()
-                        .font(.system(size: 12, weight: .medium)).frame(width: 48, height: 25)
+                        .font(.system(size: 11)).frame(width: 44, height: 24)
                 }.menuStyle(.button).buttonStyle(RowStyle(radius: 6)).menuIndicator(.hidden).fixedSize().help("Zoom relative to fit")
                 ToolIcon("plus", "Zoom in (⌘+)") { model.zoom = min(12, model.zoom * 1.25) }.disabled(model.zoom >= 12)
                 ToolIcon("arrow.down.right.and.arrow.up.left", "Fit to window (⌘0)", action: model.fit)
             }
-        }.foregroundStyle(Color.quiet).padding(.horizontal, 12).frame(height: 39)
+        }.foregroundStyle(Color.quiet).padding(.leading, 9).padding(.trailing, 8).frame(height: 34).background(Color.panel)
     }
 }
 
 private struct MarkPalette: View {
     @ObservedObject var model: ImageModel
+    let compact: Bool
     let reveal: () -> Void
     private let sections: [[Tool]] = [
         [.select],
@@ -177,31 +174,25 @@ private struct MarkPalette: View {
     ]
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: compact ? 0 : 1) {
             ForEach(sections.indices, id: \.self) { index in
-                if index > 0 { Hairline(vertical: true).frame(height: 20).padding(.horizontal, 7) }
+                if index > 0 && !compact { Hairline(vertical: true).frame(height: 18).padding(.horizontal, 4) }
                 ForEach(sections[index]) { tool in
                     let active = model.tool == tool
                     Button {
                         model.choose(tool)
                         reveal()
                     } label: {
-                        Image(systemName: tool.icon)
-                            .font(.system(size: 16, weight: active ? .semibold : .medium))
+                        Image(systemName: tool.icon).font(.system(size: 13.5))
                             .foregroundStyle(active ? Color.white : Color.ink)
-                            .frame(maxWidth: 42, maxHeight: 33)
-                            .background(active ? Color.cobalt : .clear, in: RoundedRectangle(cornerRadius: 10))
-                    }.buttonStyle(RowStyle(radius: 10))
+                            .frame(width: 27, height: 27)
+                            .background(active ? Color.cobalt : .clear, in: RoundedRectangle(cornerRadius: 6))
+                    }.buttonStyle(RowStyle())
                         .help("\(tool.rawValue)  (\(tool.shortcut.uppercased()))")
                         .accessibilityLabel(tool.rawValue).accessibilityAddTraits(active ? .isSelected : [])
                 }
             }
-        }.padding(.horizontal, 6).frame(height: 44)
-            .controlSurface(radius: 15)
-            .shadow(color: Color.midnight.opacity(0.06), radius: 7, y: 3)
-            .padding(.horizontal, 12).padding(.top, 12)
-            .frame(maxWidth: .infinity)
-            .accessibilityElement(children: .contain).accessibilityLabel("Markup tools")
+        }.fixedSize().accessibilityElement(children: .contain).accessibilityLabel("Markup tools")
     }
 }
 

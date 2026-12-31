@@ -6,13 +6,13 @@ struct NoticeBanner: View {
     var body: some View {
         HStack(spacing: 9) {
             Image(systemName: icon).font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(icon == "exclamationmark.triangle" ? Ink(0xFFB366).color : Ink(0xB0BFFF).color)
+                .foregroundStyle(icon == "exclamationmark.triangle" ? Ink(0xFFB366).color : Color.white)
             Text(title).font(.system(size: 13, weight: .medium)).lineLimit(2).foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
         }.padding(.horizontal, 17).frame(maxWidth: 470, minHeight: 39)
             .fixedSize(horizontal: true, vertical: true)
-            .background(Color.midnight.opacity(0.97), in: RoundedRectangle(cornerRadius: 15))
-            .overlay(RoundedRectangle(cornerRadius: 15).strokeBorder(.white.opacity(0.2), lineWidth: 0.8))
+            .background(Color.midnight.opacity(0.97), in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.white.opacity(0.2), lineWidth: 0.8))
     }
 }
 
@@ -51,26 +51,26 @@ struct RecordingBar: View {
             Circle().fill(light).frame(width: 9, height: 9)
                 .background(Circle().fill(light.opacity(0.18)).frame(width: 17, height: 17))
                 .padding(.leading, 4).accessibilityHidden(true)
-            Text(title).font(.system(size: 14, weight: .semibold, design: .monospaced)).tracking(-0.4)
+            Text(title).font(.system(size: 14, weight: .semibold)).monospacedDigit()
                 .foregroundStyle(paused ? light : .white)
                 .lineLimit(1).minimumScaleFactor(0.75)
                 .accessibilityLabel(paused ? "Paused at \(title)" : title)
             Spacer(minLength: 0)
             Button(action: toggle) {
                 Image(systemName: paused ? "play.fill" : "pause.fill").font(.system(size: 12, weight: .semibold))
-                    .frame(width: 30, height: 30).background(.white.opacity(0.12), in: Capsule(style: .circular))
+                    .frame(width: 30, height: 30).background(.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 7))
             }.buttonStyle(.plain).help(paused ? "Resume" : "Pause").disabled(!active).accessibilityLabel(paused ? "Resume" : "Pause")
             Button(action: stop) {
                 HStack(spacing: 5) {
                     Image(systemName: "stop.fill").font(.system(size: 10, weight: .semibold))
                     Text("Stop").font(.system(size: 12, weight: .semibold)).lineLimit(1).fixedSize()
                 }.padding(.horizontal, 11).frame(height: 30)
-                    .background(Color(rgb: 0xC73224), in: Capsule(style: .circular))
+                    .background(Color(rgb: 0xC73224), in: RoundedRectangle(cornerRadius: 7))
             }.buttonStyle(.plain).fixedSize().disabled(!active)
         }.padding(.leading, 14).padding(.trailing, 10).foregroundStyle(.white)
             .frame(width: Self.size.width, height: Self.size.height)
-            .background(Color.midnight.opacity(0.97), in: Capsule(style: .circular))
-            .overlay(Capsule(style: .circular).inset(by: 0.8).strokeBorder(.white.opacity(0.17), lineWidth: 0.7).allowsHitTesting(false))
+            .background(Color.midnight.opacity(0.97), in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).inset(by: 0.8).strokeBorder(.white.opacity(0.17), lineWidth: 0.7).allowsHitTesting(false))
     }
 }
 
@@ -92,20 +92,20 @@ struct ScrollingBar: View {
                   color: warning ? .ember : .brand, size: 33)
             VStack(alignment: .leading, spacing: 3) {
                 Text(message).font(.system(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.88)
-                Text(dimensions + " px").foregroundStyle(Color.quiet).font(.system(size: 11.5, design: .monospaced))
+                Text(dimensions + " px").foregroundStyle(Color.quiet).font(.system(size: 11.5)).monospacedDigit()
             }.frame(maxWidth: .infinity, alignment: .leading)
-            SegmentStrip(selection: $axis, items: ScrollAxis.allCases, height: 31, name: { "Scroll \($0.rawValue.lowercased())" }) { value in
+            SegmentStrip(selection: $axis, items: ScrollAxis.allCases, height: 28, name: { "Scroll \($0.rawValue.lowercased())" }) { value in
                 HStack(spacing: 4) {
                     Image(systemName: value == .down ? "arrow.down" : "arrow.right").font(.system(size: 11, weight: .semibold))
                     Text(value.rawValue).font(.system(size: 11.5, weight: .medium))
                 }.frame(width: 59)
             }.disabled(advanced || finishing)
-            Button("Finish", action: finish).buttonStyle(PrimaryStyle(height: 32)).disabled(finishing)
+            Button("Finish", action: finish).buttonStyle(PrimaryStyle()).disabled(finishing)
             ToolIcon("xmark", "Cancel capture", action: cancel).disabled(finishing)
         }.padding(.leading, 14).padding(.trailing, 9)
             .frame(width: Self.size.width, height: Self.size.height)
             .foregroundStyle(Color.ink)
-            .background(Color.panel, in: RoundedRectangle(cornerRadius: 19))
-            .overlay(RoundedRectangle(cornerRadius: 19).strokeBorder(Color.rule, lineWidth: 0.9).allowsHitTesting(false))
+            .background(Color.panel, in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.rule, lineWidth: 0.9).allowsHitTesting(false))
     }
 }

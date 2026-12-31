@@ -73,14 +73,19 @@ struct HistoryView: View {
             let compact = proxy.size.width < 885 || proxy.size.height < 450
             VStack(spacing: 0) {
                 toolbar(compact: compact)
-                    .padding(.horizontal, compact ? 17 : 28)
-                if sections.isEmpty { empty(compact: compact) }
-                else { content(sections, compact: compact) }
-            }.foregroundStyle(Color.ink).background(Color.historyCanvas.ignoresSafeArea(.container, edges: .top))
+                HStack(spacing: 0) {
+                    if !compact {
+                        sidebar
+                        Hairline(vertical: true)
+                    }
+                    if sections.isEmpty { empty }
+                    else { content(sections, compact: compact) }
+                }.clipped()
+            }.foregroundStyle(Color.ink).background(Color.panel)
         }
         .overlay {
             if isTargeted {
-                RoundedRectangle(cornerRadius: 14).inset(by: 6)
+                RoundedRectangle(cornerRadius: 8).inset(by: 6)
                     .fill(Color.brand.opacity(0.08))
                     .strokeBorder(Color.brand, style: .init(lineWidth: 2, dash: [6, 4]))
                     .allowsHitTesting(false)
@@ -101,94 +106,102 @@ struct HistoryView: View {
         .onAppear {
             if let name = settings.store.string(forKey: "HistoryLayout"), let mode = HistoryLayout(rawValue: name) { layout = mode }
             loadedLayout = true
+            // Keep a new window from opening with the search field active.
+            DispatchQueue.main.async { searching = false }
         }
         .onChange(of: layout) { if loadedLayout { settings.store.set(layout.rawValue, forKey: "HistoryLayout") } }
         .onReceive(NotificationCenter.default.publisher(for: .focusCaptureSearch)) { _ in searching = true }
     }
 
     private func toolbar(compact: Bool) -> some View {
-        VStack(spacing: 0) {
-            if !compact {
-                HStack(spacing: 13) {
-                    DisplayHeading(lead: "Capture", accent: "history", size: 35)
-                    Label(settings.value.days == 1 ? "1 day" : "\(settings.value.days) days", systemImage: "clock.arrow.circlepath")
-                        .font(.system(size: 12, weight: .medium)).labelStyle(.titleAndIcon)
-                        .foregroundStyle(Color.quiet).fixedSize()
-                        .help("Captures and edits are stored on this Mac. Change retention in Settings.")
-                    Spacer(minLength: 6)
-                    ToolIcon("gearshape", "Settings", action: preferences)
-                    Button(action: open) { IconGroupLabel(symbol: "folder", title: "Open file…", size: 14) }
-                        .buttonStyle(InlineActionStyle()).padding(.trailing, 7)
-                    Button(action: record) {
-                        HStack(spacing: 7) {
-                            Image(systemName: "record.circle").font(.system(size: 14)).foregroundStyle(Color.ember)
-                            Text("Record screen")
-                        }
-                    }.buttonStyle(SoftButtonStyle(height: 36))
-                    Button(action: capture) { IconGroupLabel(symbol: "viewfinder", title: "Capture area", size: 14) }
-                        .buttonStyle(PrimaryStyle(height: 36))
-                }.frame(height: 66)
+        WindowBar {
+            BarTitle(name: "Capture history") {
+                Text(settings.value.days == 1 ? "Kept for 1 day" : "Kept for \(settings.value.days) days")
+            }.frame(width: 110, alignment: .leading)
+            Spacer(minLength: 8)
+            if compact {
+                ChoiceMenu(title: "Capture type", choice: $filter, options: HistoryFilter.allCases) { $0.rawValue }
             }
-            HStack(spacing: compact ? 8 : 4) {
-                if compact {
-                    ChoiceMenu(title: "Capture type", choice: $filter, options: HistoryFilter.allCases) { $0.rawValue }
-                } else {
-                    ForEach(HistoryFilter.allCases, id: \.self) { option in
-                        let chosen = filter == option
-                        Button { filter = option } label: {
-                            HStack(spacing: 7) {
-                                Text(option.rawValue).font(.system(size: 13, weight: .medium)).tracking(-0.18)
-                                Text(library.items.count(where: option.includes).formatted())
-                                    .font(.system(size: 11.5, weight: .medium)).monospacedDigit().opacity(0.82)
-                            }.lineLimit(1).foregroundStyle(chosen ? Color.brand : Color.ink)
-                                .padding(.horizontal, 12).frame(height: 32).contentShape(Capsule())
-                                .background(chosen ? Color.selection : .clear, in: Capsule(style: .circular))
-                        }.buttonStyle(RowStyle(radius: 16)).accessibilityAddTraits(chosen ? .isSelected : [])
+            SegmentStrip(selection: $layout, items: HistoryLayout.allCases, name: { $0.rawValue }) { mode in
+                Image(systemName: mode.symbol).font(.system(size: 12)).frame(width: 28)
+            }
+            searchField(compact: compact)
+            if compact {
+                ToolIcon("folder", "Open file", action: open)
+                ToolIcon("record.circle", "Record screen", action: record)
+                ToolIcon("gearshape", "Settings", action: preferences)
+            } else {
+                Button(action: record) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "record.circle").font(.system(size: 13)).foregroundStyle(Color.ember)
+                        Text("Record")
                     }
-                }
-                Spacer(minLength: 0)
-                HStack(spacing: 7) {
-                    Image(systemName: "magnifyingglass").font(.system(size: 13, weight: .medium)).foregroundStyle(Color.quiet)
-                    TextField("Search captures", text: $search)
-                        .textFieldStyle(.plain).font(.system(size: 13)).focused($searching)
-                        .onExitCommand { search = ""; searching = false }
-                    if !search.isEmpty {
-                        Button { search = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Color.quiet) }
-                            .buttonStyle(.plain).accessibilityLabel("Clear search")
-                    } else if !compact && !searching {
-                        Text("⌘F").font(.system(size: 11)).foregroundStyle(Color.quiet).accessibilityHidden(true)
-                    }
-                }.padding(.horizontal, 10)
-                    .frame(minWidth: 120, idealWidth: 186, maxWidth: compact ? 190 : 226, minHeight: 32)
-                    .background(Color.surface, in: Capsule(style: .circular))
-                    .overlay(Capsule(style: .circular).strokeBorder(searching ? Color.brand : Color.rule, lineWidth: searching ? 1.5 : 0.7))
-                    .help("Search by name, type, size or date (⌘F)").padding(.trailing, compact ? 0 : 8)
-                SegmentStrip(selection: $layout, items: HistoryLayout.allCases, height: 31, name: { $0.rawValue }) { mode in
-                    Image(systemName: mode.symbol).font(.system(size: 13, weight: .semibold)).frame(width: 31)
-                }
-                if compact {
-                    Hairline(vertical: true).frame(height: 20)
-                    ToolIcon("gearshape", "Settings", action: preferences)
-                    ToolIcon("folder", "Open file", action: open)
-                    ToolIcon("record.circle", "Record screen", action: record)
-                    Button(action: capture) { IconGroupLabel(symbol: "viewfinder", title: "Capture") }.buttonStyle(PrimaryStyle())
-                }
-            }.frame(height: compact ? 54 : 52)
-            Hairline()
+                }.buttonStyle(SoftButtonStyle()).help("Record screen").padding(.leading, 4)
+            }
+            Button("Capture", action: capture).buttonStyle(PrimaryStyle()).fixedSize().help("Capture area").padding(.leading, 2)
         }
+    }
+
+    private func searchField(compact: Bool) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: "magnifyingglass").font(.system(size: 12)).foregroundStyle(Color.quiet)
+            TextField("Search", text: $search)
+                .textFieldStyle(.plain).font(.system(size: 13)).focused($searching)
+                .onExitCommand { search = ""; searching = false }
+            if !search.isEmpty {
+                Button { search = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Color.quiet) }
+                    .buttonStyle(.plain).accessibilityLabel("Clear search")
+            }
+        }.padding(.horizontal, 8).frame(minWidth: 64, maxWidth: compact ? 118 : 190).frame(height: 28)
+            .background(Color.surface, in: RoundedRectangle(cornerRadius: 6))
+            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(searching ? Color.brand : Color.rule, lineWidth: searching ? 1.5 : 0.8))
+            .help("Search by name, type, size or date (⌘F)").padding(.leading, 4)
+    }
+
+    private var sidebar: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            ForEach(HistoryFilter.allCases, id: \.self) { option in
+                let chosen = filter == option
+                Button { filter = option } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: option.icon).font(.system(size: 13)).frame(width: 18)
+                            .foregroundStyle(chosen ? Color.brand : Color.quiet)
+                        Text(option.rawValue)
+                        Spacer(minLength: 2)
+                        Text(library.items.count(where: option.includes).formatted())
+                            .font(.system(size: 11)).monospacedDigit().foregroundStyle(Color.quiet)
+                    }.font(.system(size: 13, weight: chosen ? .medium : .regular)).lineLimit(1)
+                        .padding(.horizontal, 8).frame(height: 28)
+                        .background(chosen ? Color.selection : .clear, in: RoundedRectangle(cornerRadius: 6))
+                }.buttonStyle(RowStyle()).accessibilityAddTraits(chosen ? .isSelected : [])
+            }
+            Spacer(minLength: 0)
+            sideAction("Open file…", "folder", open)
+            sideAction("Settings", "gearshape", preferences)
+        }.padding(8).frame(width: 184).background(Color.chrome)
+    }
+
+    private func sideAction(_ title: String, _ icon: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Image(systemName: icon).font(.system(size: 13)).frame(width: 18).foregroundStyle(Color.quiet)
+                Text(title).font(.system(size: 13))
+                Spacer(minLength: 0)
+            }.padding(.horizontal, 8).frame(height: 28)
+        }.buttonStyle(RowStyle())
     }
 
     private func content(_ sections: [(day: Date, items: [Capture])], compact: Bool) -> some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 22) {
                 ForEach(sections, id: \.day) { group in
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text(dayTitle(group.day)).font(.indexHeading(18)).tracking(-0.6)
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text(dayTitle(group.day)).font(.heading(13))
                                 .accessibilityAddTraits(.isHeader)
                             if Calendar.current.isDateInToday(group.day) || Calendar.current.isDateInYesterday(group.day) {
                                 Text(group.day, format: .dateTime.month(.wide).day())
-                                    .font(.system(size: 12)).foregroundStyle(Color.quiet)
+                                    .font(.system(size: 13)).foregroundStyle(Color.quiet)
                             }
                         }
                         LazyVGrid(columns: columns(compact), alignment: .leading, spacing: layout == .grid ? 20 : 0) {
@@ -200,45 +213,29 @@ struct HistoryView: View {
                         }
                     }
                 }
-            }.padding(.horizontal, compact ? 17 : 28).padding(.vertical, 17)
+            }.padding(.horizontal, compact ? 16 : 20).padding(.vertical, 16)
         }.id(filter)
     }
 
     private func columns(_ compact: Bool) -> [GridItem] {
-        layout == .list ? [GridItem(.flexible())] : [GridItem(.adaptive(minimum: compact ? 191 : 240, maximum: 350), spacing: 19)]
+        layout == .list ? [GridItem(.flexible())] : [GridItem(.adaptive(minimum: compact ? 191 : 220, maximum: 340), spacing: 16)]
     }
 
-    private func empty(compact: Bool) -> some View {
+    private var empty: some View {
         let first = library.items.isEmpty
-        return VStack(spacing: 10) {
+        return VStack(spacing: 6) {
+            Text(first ? "No captures yet" : "No matching captures").font(.heading(17)).accessibilityAddTraits(.isHeader)
+            Text(first ? "Take a screenshot or drop a file here to edit it." : "Try a different name, date or capture type.")
+                .foregroundStyle(Color.quiet).font(.system(size: 13))
             if first {
-                ZStack {
-                    printView(.iris).rotationEffect(.degrees(-11)).offset(x: -32, y: -7)
-                    printView(.poppy).rotationEffect(.degrees(8)).offset(x: 33, y: 6)
-                }.scaleEffect(compact ? 0.7 : 1).frame(height: compact ? 104 : 166)
-                    .accessibilityHidden(true)
-                DisplayHeading(lead: "No captures", accent: "yet", size: compact ? 26 : 32)
-                Text("Take a screenshot or drop a file here to edit it.")
-                    .foregroundStyle(Color.quiet).font(.system(size: 14))
-                HStack(spacing: 10) {
-                    Button("Open file…", action: open).buttonStyle(SoftButtonStyle(height: 36))
-                    Button("Capture area", action: capture).buttonStyle(PrimaryStyle(height: 36))
-                }.padding(.top, 10)
+                HStack(spacing: 8) {
+                    Button("Open file…", action: open).buttonStyle(SoftButtonStyle())
+                    Button("Capture area", action: capture).buttonStyle(PrimaryStyle())
+                }.padding(.top, 8)
             } else {
-                Glyph(symbol: search.isEmpty ? filter.icon : "magnifyingglass", size: 49).padding(.bottom, 6)
-                DisplayHeading(lead: "No matching", accent: "captures", size: 28)
-                Text("Try a different name, date or capture type.").foregroundStyle(Color.quiet).font(.system(size: 14))
-                Button("Clear filters") { filter = .all; search = "" }.buttonStyle(SoftButtonStyle()).padding(.top, 10)
+                Button("Clear filters") { filter = .all; search = "" }.buttonStyle(SoftButtonStyle()).padding(.top, 8)
             }
         }.frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
-    private func printView(_ flower: Botanical) -> some View {
-        BotanicalImage(flower: flower).frame(width: 149, height: 100)
-            .clipShape(RoundedRectangle(cornerRadius: 7))
-            .padding(5).background(.white, in: RoundedRectangle(cornerRadius: 12))
-            .shadow(color: Color.midnight.opacity(0.16), radius: 8, y: 5)
-            .shadow(color: Color.midnight.opacity(0.09), radius: 1, y: 1)
     }
 
     private func dayTitle(_ day: Date) -> String {

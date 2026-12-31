@@ -42,7 +42,7 @@ struct SettingsView: View {
         _page = State(initialValue: startingPage)
     }
 
-    static let size = CGSize(width: 756, height: 696)
+    static let size = CGSize(width: 720, height: 640)
     @Environment(\.accessibilityReduceMotion) private var reduce
     private let pages = [("General", "gearshape"), ("Shortcuts", "keyboard"), ("Recording", "record.circle"), ("Privacy", "hand.raised")]
 
@@ -56,9 +56,9 @@ struct SettingsView: View {
                 }
                 VStack(spacing: 0) {
                     if compact {
-                        IndexStrip(selection: $page, items: Array(pages.indices), height: 40, name: { pages[$0].0 }) { index in
+                        IndexStrip(selection: $page, items: Array(pages.indices), height: 28, name: { pages[$0].0 }) { index in
                             IconGroupLabel(symbol: pages[index].1, title: pages[index].0)
-                                .font(.system(size: 12.5, weight: .medium)).tracking(-0.16)
+                                .font(.system(size: 12))
                         }.padding(.horizontal, 18).padding(.vertical, 6)
                     }
                     ScrollView {
@@ -86,54 +86,44 @@ struct SettingsView: View {
     }
 
     private var sidebar: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            BrandLockup(size: 19).padding(.leading, 5).frame(height: 64)
+        VStack(alignment: .leading, spacing: 1) {
+            Color.clear.frame(height: 10)
             ForEach(pages.indices, id: \.self) { index in
                 let selected = index == page
                 Button { page = index } label: {
-                    HStack(spacing: 11) {
-                        Image(systemName: pages[index].1).font(.system(size: 15, weight: .medium))
-                            .frame(width: 20).foregroundStyle(selected ? Color.white : Color.brand)
-                        Text(pages[index].0).font(.system(size: 14, weight: .medium)).tracking(-0.2)
-                            .foregroundStyle(selected ? Color.white : Color.ink)
+                    HStack(spacing: 8) {
+                        Image(systemName: pages[index].1).font(.system(size: 13))
+                            .frame(width: 18).foregroundStyle(selected ? Color.brand : Color.quiet)
+                        Text(pages[index].0).font(.system(size: 13, weight: selected ? .medium : .regular)).foregroundStyle(Color.ink)
                         Spacer()
-                    }.padding(.horizontal, 12).frame(height: 38)
-                        .background(selected ? Color.cobalt : .clear, in: RoundedRectangle(cornerRadius: 11))
-                }.buttonStyle(RowStyle(radius: 11)).accessibilityAddTraits(selected ? .isSelected : [])
+                    }.padding(.horizontal, 8).frame(height: 28)
+                        .background(selected ? Color.selection : .clear, in: RoundedRectangle(cornerRadius: 6))
+                }.buttonStyle(RowStyle()).accessibilityAddTraits(selected ? .isSelected : [])
             }
             Spacer(minLength: 0)
-        }.padding(.horizontal, 13).frame(width: 183)
-            .background(alignment: .bottom) {
-                GeometryReader { proxy in
-                    let height = max(0, min(proxy.size.height - 200, 310))
-                    let paper = Color.adaptive(0xF6F3EC, 0x1E2330)
-                    VStack(spacing: 0) {
-                        Spacer(minLength: 0)
-                        BotanicalImage(flower: .iris)
-                            .frame(height: height)
-                            .mask(LinearGradient(stops: [.init(color: .clear, location: 0),
-                                                          .init(color: .black, location: 0.53)],
-                                                 startPoint: .top, endPoint: .bottom))
-                    }.background(paper)
-                }.ignoresSafeArea(.container, edges: .top)
-            }
+        }.padding(.horizontal, 8).frame(width: 176)
+            .background(Color.chrome.ignoresSafeArea(.container, edges: .top))
     }
 
     private var heading: some View {
         HStack {
             switch page {
             case 1:
-                DisplayHeading(lead: "Capture", accent: "shortcuts", size: 30)
+                title("Shortcuts")
                 Spacer()
                 Button("Restore defaults") {
                     stopWaiting()
                     settings.value.shortcuts.removeAll()
-                }.buttonStyle(SoftButtonStyle(height: 29))
-            case 2: DisplayHeading(lead: "Screen", accent: "recording", size: 30)
-            case 3: DisplayHeading(lead: "Privacy", accent: "& access", size: 30)
-            default: DisplayHeading(lead: "General", accent: "settings", size: 30)
+                }.buttonStyle(SoftButtonStyle())
+            case 2: title("Recording")
+            case 3: title("Privacy")
+            default: title("General")
             }
-        }.frame(height: 46)
+        }.frame(height: 30)
+    }
+
+    private func title(_ name: String) -> some View {
+        Text(name).font(.heading(17)).accessibilityAddTraits(.isHeader)
     }
 
     private var general: some View {
@@ -166,7 +156,7 @@ struct SettingsView: View {
                         Image(systemName: "folder").foregroundStyle(Color.brand)
                         Text(settings.value.folder).font(.system(size: 12)).lineLimit(1).truncationMode(.middle)
                         Spacer(minLength: 0)
-                        Button("Choose…", action: chooseDirectory).buttonStyle(SoftButtonStyle(height: 27))
+                        Button("Choose…", action: chooseDirectory).buttonStyle(SoftButtonStyle(height: 26))
                     }
                 }
             }
@@ -200,12 +190,12 @@ struct SettingsView: View {
 
     private var shortcuts: some View {
         VStack(alignment: .leading, spacing: 13) {
-            PreferencesGroup(height: 45) {
+            PreferencesGroup(height: 38) {
                 ForEach(CaptureAction.allCases) { action in
                     let binding = settings.value.shortcut(action)
                     HStack(spacing: 10) {
-                        Image(systemName: action.icon).font(.system(size: 15, weight: .medium)).foregroundStyle(Color.brand).frame(width: 20)
-                        Text(action.label).font(.system(size: 13, weight: .medium))
+                        Image(systemName: action.icon).font(.system(size: 14)).foregroundStyle(Color.quiet).frame(width: 20)
+                        Text(action.label).font(.system(size: 13))
                         Spacer(minLength: 4)
                         if hotkeys.conflicts.contains(action) {
                             Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Color.ember)
@@ -218,7 +208,7 @@ struct SettingsView: View {
                                 if waiting == action {
                                     Text("Press keys…").font(.system(size: 12, weight: .medium)).foregroundStyle(Color.brand)
                                 } else { KeyCaps(shortcut: binding) }
-                            }.frame(minWidth: 90, minHeight: 32, alignment: .trailing).padding(.horizontal, 7)
+                            }.frame(minWidth: 90, minHeight: 28, alignment: .trailing).padding(.horizontal, 7)
                                 .background(waiting == action ? Color.selection : .clear, in: RoundedRectangle(cornerRadius: 8))
                         }.buttonStyle(RowStyle())
                             .accessibilityLabel("Change \(action.title) shortcut")
@@ -317,7 +307,7 @@ struct SettingsView: View {
                     if permissions.canCapture { allowed }
                     else {
                         Button(permissions.requested ? "Open Settings…" : "Request Access…", action: permissions.request)
-                            .buttonStyle(SoftButtonStyle(height: 29))
+                            .buttonStyle(SoftButtonStyle())
                     }
                 }
                 PreferenceChoice(title: "Microphone", icon: "mic") {
@@ -325,7 +315,7 @@ struct SettingsView: View {
                     else if permissions.mic == .notDetermined {
                         Text("Asked when needed").font(.system(size: 12)).foregroundStyle(Color.quiet)
                     } else {
-                        Button("Open Settings…") { permissions.system("Microphone") }.buttonStyle(SoftButtonStyle(height: 29))
+                        Button("Open Settings…") { permissions.system("Microphone") }.buttonStyle(SoftButtonStyle())
                     }
                 }
             }
@@ -345,7 +335,7 @@ struct SettingsView: View {
 
     private func privacyLine(_ icon: String, _ title: String, _ description: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: icon).font(.system(size: 15, weight: .medium)).foregroundStyle(Color.brand).frame(width: 20)
+            Image(systemName: icon).font(.system(size: 14)).foregroundStyle(Color.quiet).frame(width: 20)
             VStack(alignment: .leading, spacing: 5) {
                 Text(title).font(.system(size: 13, weight: .semibold))
                 note(description)
@@ -366,10 +356,10 @@ private struct PreferenceChoice<Control: View>: View {
     var body: some View {
         HStack(spacing: 11) {
             if let icon {
-                Image(systemName: icon).font(.system(size: 15, weight: .medium))
-                    .frame(width: 20).foregroundStyle(Color.brand)
+                Image(systemName: icon).font(.system(size: 14))
+                    .frame(width: 20).foregroundStyle(Color.quiet)
             }
-            Text(title).font(.system(size: 13, weight: .medium))
+            Text(title).font(.system(size: 13))
             Spacer(minLength: 4)
             control()
         }
@@ -378,13 +368,13 @@ private struct PreferenceChoice<Control: View>: View {
 
 private struct PreferencesGroup<Rows: View>: View {
     var title: String? = nil
-    var height: CGFloat = 39
+    var height: CGFloat = 38
     @ViewBuilder var rows: () -> Rows
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let title {
-                Text(title).font(.indexHeading(17)).tracking(-0.53)
-                    .accessibilityAddTraits(.isHeader).padding(.bottom, 9).padding(.leading, 2)
+                Text(title).font(.heading(13))
+                    .accessibilityAddTraits(.isHeader).padding(.bottom, 7).padding(.leading, 2)
             }
             VStack(spacing: 0) {
                 Group(subviews: rows()) { views in
@@ -393,7 +383,7 @@ private struct PreferencesGroup<Rows: View>: View {
                         view.frame(minHeight: height)
                     }
                 }
-            }.padding(.horizontal, 15).padding(.vertical, 3).controlSurface()
+            }.padding(.horizontal, 12).padding(.vertical, 2).controlSurface()
         }
     }
 }
@@ -403,8 +393,7 @@ private struct CornerPicker: View {
     @Environment(\.accessibilityReduceMotion) private var reduce
     @Namespace private var position
     var body: some View {
-        BotanicalImage()
-            .overlay(Color.midnight.opacity(0.13))
+        Color.stage
             .overlay {
                 VStack(spacing: 0) {
                     ForEach([true, false], id: \.self) { top in
@@ -415,15 +404,12 @@ private struct CornerPicker: View {
                                     Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
                                         .overlay(alignment: Alignment(horizontal: right ? .trailing : .leading, vertical: top ? .top : .bottom)) {
                                             if candidate == corner {
-                                                BotanicalImage(flower: .iris)
-                                                    .frame(width: 27, height: 17).clipShape(RoundedRectangle(cornerRadius: 2))
-                                                    .padding(2).padding(.bottom, 4)
-                                                    .background(.white, in: RoundedRectangle(cornerRadius: 4))
-                                                    .shadow(color: .black.opacity(0.4), radius: 2, y: 1)
+                                                RoundedRectangle(cornerRadius: 3).fill(Color.brand)
+                                                    .frame(width: 30, height: 20)
                                                     .matchedGeometryEffect(id: "preview", in: position).padding(5)
                                             } else {
-                                                RoundedRectangle(cornerRadius: 3).stroke(.white.opacity(0.87), lineWidth: 1)
-                                                    .frame(width: 18, height: 12).shadow(color: .black.opacity(0.45), radius: 1).padding(6)
+                                                RoundedRectangle(cornerRadius: 3).stroke(Color.quiet, lineWidth: 1)
+                                                    .frame(width: 20, height: 13).padding(6)
                                             }
                                         }.contentShape(Rectangle())
                                 }.buttonStyle(.plain).help(candidate.rawValue).accessibilityLabel(candidate.rawValue)
@@ -433,7 +419,8 @@ private struct CornerPicker: View {
                     }
                 }
             }
-            .frame(width: 131, height: 79).clipShape(RoundedRectangle(cornerRadius: 7))
+            .frame(width: 131, height: 79).clipShape(RoundedRectangle(cornerRadius: 6))
+            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color.rule, lineWidth: 0.8).allowsHitTesting(false))
             .animation(reduce ? nil : .smooth(duration: 0.24), value: corner)
     }
 }

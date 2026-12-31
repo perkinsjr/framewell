@@ -29,13 +29,13 @@ struct HistoryTile: View {
     var body: some View {
         Group {
             if layout == .grid {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 6) {
                     preview
                         .overlay(alignment: .topTrailing) {
                             if hover {
-                                quickActions.padding(2).background(Color.surface.opacity(0.97), in: Capsule(style: .circular))
-                                    .overlay(Capsule(style: .circular).strokeBorder(Color.rule, lineWidth: 0.6))
-                                    .shadow(color: .black.opacity(0.2), radius: 5, y: 2).padding(8)
+                                quickActions.padding(2).background(Color.surface, in: RoundedRectangle(cornerRadius: 8))
+                                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.rule, lineWidth: 0.7))
+                                    .shadow(color: .black.opacity(0.18), radius: 4, y: 2).padding(6)
                                     .transition(.opacity)
                             }
                         }
@@ -75,7 +75,7 @@ struct HistoryTile: View {
     }
 
     private var preview: some View {
-        let shape = RoundedRectangle(cornerRadius: layout == .grid ? 13 : 7, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: layout == .grid ? 6 : 4, style: .continuous)
         return Color.stage.aspectRatio(1.68, contentMode: .fit)
             .overlay {
                 if let image {
@@ -99,12 +99,11 @@ struct HistoryTile: View {
                     HStack(spacing: 5) {
                         Image(systemName: "play.fill").font(.system(size: 9))
                         Text(item.duration.clock()).font(.system(size: 11, weight: .semibold)).monospacedDigit()
-                    }.padding(.horizontal, 8).frame(height: 22)
-                        .foregroundStyle(.white).background(.black.opacity(0.72), in: Capsule(style: .circular)).padding(10)
+                    }.padding(.horizontal, 6).frame(height: 20)
+                        .foregroundStyle(.white).background(.black.opacity(0.72), in: RoundedRectangle(cornerRadius: 5)).padding(8)
                 }
             }
             .clipShape(shape)
-            .shadow(color: Color.midnight.opacity(layout == .grid ? 0.08 : 0), radius: 5, y: 2)
             .overlay(shape.strokeBorder(hover ? Color.brand : Color.rule, lineWidth: hover ? 1.8 : 0.75))
             .contentShape(shape)
             .onTapGesture { actions.edit(item) }
@@ -121,12 +120,10 @@ struct HistoryTile: View {
     }
 
     private var metadata: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(item.title).font(.system(size: 14, weight: .semibold)).tracking(-0.19).lineLimit(1).truncationMode(.middle)
+        VStack(alignment: .leading, spacing: 2) {
+            Text(item.title).font(.system(size: 13, weight: .medium)).lineLimit(1).truncationMode(.middle)
                 .help(item.title)
             HStack(spacing: 5) {
-                Image(systemName: item.kind.icon).font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(Color.brand)
                 if layout == .list {
                     Text(item.kind.rawValue)
                     Text("·")
@@ -134,7 +131,7 @@ struct HistoryTile: View {
                 Text(item.dimensions)
                 Text("·")
                 Text(item.date, style: .time)
-            }.font(.system(size: 11.5)).foregroundStyle(Color.quiet).lineLimit(1)
+            }.font(.system(size: 11)).monospacedDigit().foregroundStyle(Color.quiet).lineLimit(1)
         }.contentShape(Rectangle()).onTapGesture { actions.edit(item) }
     }
 

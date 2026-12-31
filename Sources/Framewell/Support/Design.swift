@@ -9,22 +9,26 @@ extension Color {
         })
     }
 
-    // The fixed cobalt is paired with white. Links and symbols get a
-    // lighter ink in Dark Mode to retain contrast against the paper.
+    // Neutral window greys with one accent. The fixed cobalt is paired with
+    // white; links and symbols get a lighter blue in Dark Mode for contrast.
     static let cobalt = Ink.cobalt.color
-    static let brand = adaptive(0x173FE8, 0xA7BEFF)
-    static let panel = adaptive(0xFAF9F6, 0x191C24)
-    static let historyCanvas = adaptive(0xFAF9F6, 0x171921)
-    static let surface = adaptive(0xFFFFFF, 0x232732)
-    static let field = adaptive(0xFFFFFF, 0x303543)
-    static let stage = adaptive(0xEAEDF2, 0x10121B)
-    static let subtle = adaptive(0xEDEDF0, 0x12151C)
-    static let quiet = adaptive(0x5B606B, 0xBAC1D0)
-    static let ink = adaptive(0x11151D, 0xF7F8FA)
+    static let brand = adaptive(0x173FE8, 0x93A8FF)
+    static let panel = adaptive(0xFFFFFF, 0x242426)
+    /// Toolbars, sidebars and the page behind grouped settings.
+    static let chrome = adaptive(0xF6F6F7, 0x2C2C2E)
+    static let surface = adaptive(0xFFFFFF, 0x3A3A3D)
+    static let field = adaptive(0xFFFFFF, 0x1E1E20)
+    static let stage = adaptive(0xE4E5E8, 0x1A1A1B)
+    static let subtle = adaptive(0xECECEE, 0x343437)
+    static let quiet = adaptive(0x64646A, 0xAEAEB4)
+    static let ink = adaptive(0x1C1C1E, 0xF2F2F3)
     static let ember = adaptive(0xBC3622, 0xFF9079)
     static let iris = adaptive(0x6642BD, 0xBFABFF)
-    static let rule = ink.opacity(0.145)
-    static let selection = adaptive(0xE5ECFF, 0x243660)
+    static let rule = ink.opacity(0.13)
+    static let selection = adaptive(0xE6EBFD, 0x343D63)
+    static let group = adaptive(0xFFFFFF, 0x363638)
+    static let segment = adaptive(0xFFFFFF, 0x58585C)
+    static let rail = adaptive(0xD5D5D9, 0x545458)
 }
 
 extension Background {
@@ -64,30 +68,29 @@ struct Hairline: View {
     @Environment(\.colorSchemeContrast) private var contrast
     var body: some View {
         let thickness: CGFloat = contrast == .increased ? 1 : 1 / scale
-        Color.ink.opacity(contrast == .increased ? 0.6 : 0.155)
+        Color.ink.opacity(contrast == .increased ? 0.6 : 0.13)
             .frame(width: vertical ? thickness : nil, height: vertical ? nil : thickness)
             .accessibilityHidden(true)
     }
 }
 
 struct PrimaryStyle: ButtonStyle {
-    var height: CGFloat = 34
+    var height: CGFloat = 28
     var wide = false
     @Environment(\.isEnabled) private var enabled
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var over = false
 
     func makeBody(configuration: Configuration) -> some View {
-        let shape = Capsule(style: .circular)
+        let shape = RoundedRectangle(cornerRadius: height > 34 ? 8 : 6, style: .continuous)
         let hovering = over && enabled
         configuration.label
             .font(.system(size: 13, weight: .semibold))
-            .foregroundStyle(hovering ? Color.white : Color.actionInk).lineLimit(1)
-            .padding(.horizontal, height * 0.49).frame(maxWidth: wide ? .infinity : nil).frame(height: height)
+            .foregroundStyle(Color.actionInk).lineLimit(1)
+            .padding(.horizontal, height > 34 ? 16 : 12).frame(maxWidth: wide ? .infinity : nil).frame(height: height)
             .background {
-                shape.fill(hovering ? Color.cobalt : Color.action)
-                    .brightness(configuration.isPressed ? -0.08 : 0)
-                    .shadow(color: Color.midnight.opacity(0.10), radius: 2, y: 1)
+                shape.fill(Color.action)
+                    .brightness(configuration.isPressed ? -0.1 : hovering ? -0.045 : 0)
             }
             .contentShape(shape)
             .opacity(enabled ? 1 : 0.42)
@@ -97,16 +100,16 @@ struct PrimaryStyle: ButtonStyle {
 }
 
 struct SoftButtonStyle: ButtonStyle {
-    var height: CGFloat = 33
+    var height: CGFloat = 28
     var wide = false
     var bordered = true
     @Environment(\.isEnabled) private var enabled
     @State private var hover = false
     func makeBody(configuration: Configuration) -> some View {
-        let shape = Capsule(style: .circular)
+        let shape = RoundedRectangle(cornerRadius: height > 34 ? 8 : 6, style: .continuous)
         configuration.label.font(.system(size: 13, weight: .medium))
             .lineLimit(1).foregroundStyle(Color.ink)
-            .padding(.horizontal, height * 0.435).frame(maxWidth: wide ? .infinity : nil).frame(height: height)
+            .padding(.horizontal, height > 34 ? 14 : bordered ? 10 : 8).frame(maxWidth: wide ? .infinity : nil).frame(height: height)
             .background {
                 if bordered {
                     shape.fill(Color.surface)
@@ -142,7 +145,7 @@ struct KeyCaps: View {
     }
 
     var body: some View {
-        let size: CGFloat = compact ? 19 : 24
+        let size: CGFloat = compact ? 19 : 23
         if shortcut.enabled {
             HStack(spacing: compact ? 3 : 4) {
                 ForEach(Array(keys.enumerated()), id: \.offset) { _, key in
@@ -150,11 +153,10 @@ struct KeyCaps: View {
                         .font(.system(size: compact ? 11 : 13, weight: .medium)).foregroundStyle(Color.ink.opacity(0.84))
                         .padding(.horizontal, 4).frame(minWidth: size, minHeight: size - 1)
                         .background {
-                            let shape = RoundedRectangle(cornerRadius: compact ? 4.5 : 6, style: .continuous)
+                            let shape = RoundedRectangle(cornerRadius: compact ? 4 : 5, style: .continuous)
                             shape.fill(Color.field)
                                 .overlay(shape.strokeBorder(Color.primary.opacity(0.13), lineWidth: 0.8))
-                                .shadow(color: .black.opacity(0.13), radius: 0.3, y: 1)
-                        }
+                                                        }
                 }
             }.fixedSize().accessibilityElement(children: .ignore).accessibilityLabel(shortcut.display)
         } else {
@@ -187,7 +189,7 @@ struct Glyph: View {
         Image(systemName: symbol)
             .font(.system(size: size * 0.51, weight: .semibold))
             .foregroundStyle(color).frame(width: size, height: size)
-            .background(color.opacity(0.105), in: RoundedRectangle(cornerRadius: size * 0.3, style: .continuous))
+            .background(color.opacity(0.105), in: RoundedRectangle(cornerRadius: size * 0.22, style: .continuous))
             .accessibilityHidden(true)
     }
 }
@@ -216,9 +218,9 @@ struct ChoiceMenu<Value: Hashable>: View {
                 Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold))
                     .foregroundStyle(Color.quiet)
             }.font(.system(size: compact ? 12 : 13, weight: .medium))
-                .padding(.horizontal, compact ? 9 : 11).frame(height: compact ? 26 : 31)
-                .background(Color.surface, in: RoundedRectangle(cornerRadius: compact ? 8 : 10, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: compact ? 8 : 10, style: .continuous).strokeBorder(Color.rule, lineWidth: 0.8))
+                .padding(.horizontal, compact ? 8 : 10).frame(height: compact ? 24 : 28)
+                .background(Color.surface, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Color.rule, lineWidth: 0.8))
                 .contentShape(Rectangle())
         }.menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
             .accessibilityLabel(title).accessibilityValue(label(choice)).help(title)
@@ -235,12 +237,12 @@ struct SwitchLine: View {
         Toggle(isOn: $on) {
             HStack(spacing: 11) {
                 if let icon {
-                    Image(systemName: icon).font(.system(size: 15, weight: .medium))
-                        .foregroundStyle(enabled ? Color.brand : Color.quiet)
+                    Image(systemName: icon).font(.system(size: 14))
+                        .foregroundStyle(Color.quiet)
                         .frame(width: 20).accessibilityHidden(true)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.system(size: 13, weight: .medium))
+                    Text(title).font(.system(size: 13))
                     if let detail {
                         Text(detail).font(.system(size: 12)).foregroundStyle(Color.quiet)
                             .fixedSize(horizontal: false, vertical: true)
@@ -261,7 +263,7 @@ struct TrackToggleStyle: ToggleStyle {
             HStack(spacing: 10) {
                 configuration.label
                 ZStack(alignment: configuration.isOn ? .trailing : .leading) {
-                    Capsule(style: .circular).fill(configuration.isOn ? Color.cobalt : Color.adaptive(0xB6B5AF, 0x5E5E60))
+                    Capsule(style: .circular).fill(configuration.isOn ? Color.cobalt : Color.adaptive(0xBFBFC4, 0x5E5E62))
                         .overlay(Capsule(style: .circular).strokeBorder(Color.rule, lineWidth: 0.6))
                     Circle().fill(.white).frame(width: 15, height: 15).shadow(color: .black.opacity(0.25), radius: 1, y: 0.5)
                         .overlay {
@@ -279,7 +281,7 @@ struct TrackToggleStyle: ToggleStyle {
 struct SegmentStrip<Value: Hashable, Label: View>: View {
     @Binding var selection: Value
     let items: [Value]
-    var height: CGFloat = 30
+    var height: CGFloat = 28
     var stretch = false
     var name: (Value) -> String
     @ViewBuilder var label: (Value) -> Label
@@ -294,23 +296,22 @@ struct SegmentStrip<Value: Hashable, Label: View>: View {
                     withAnimation(reduce ? nil : .snappy(duration: 0.2)) { selection = item }
                 } label: {
                     label(item)
-                        .foregroundStyle(chosen ? Color.brand : Color.quiet)
+                        .foregroundStyle(chosen ? Color.ink : Color.quiet)
                         .frame(maxWidth: stretch ? .infinity : nil)
-                        .frame(height: height - 6)
+                        .frame(height: height - 4)
                         .background {
                             if chosen {
-                                RoundedRectangle(cornerRadius: height * 0.48, style: .continuous)
-                                    .fill(Color.field)
-                                    .shadow(color: .black.opacity(0.11), radius: 1.6, y: 0.7)
+                                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                                    .fill(Color.segment)
+                                    .shadow(color: .black.opacity(0.16), radius: 1, y: 0.5)
                                     .matchedGeometryEffect(id: "position", in: highlight)
                             }
                         }
-                }.buttonStyle(RowStyle(radius: height / 2))
+                }.buttonStyle(RowStyle(radius: 5))
                     .help(name(item)).accessibilityLabel(name(item)).accessibilityAddTraits(chosen ? .isSelected : [])
             }
-        }.padding(3)
-            .background(Color.subtle, in: Capsule(style: .circular))
-            .overlay(Capsule(style: .circular).strokeBorder(Color.primary.opacity(0.048), lineWidth: 0.7).allowsHitTesting(false))
+        }.padding(2)
+            .background(Color.subtle, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
     }
 }
 
@@ -319,35 +320,14 @@ struct IconGroupLabel: View {
     let title: String
     var size: CGFloat = 13
     var body: some View {
-        HStack(spacing: 7) {
+        HStack(spacing: 6) {
             Image(systemName: symbol).font(.system(size: size, weight: .medium))
             Text(title).lineLimit(1)
         }
     }
 }
-/// A neutral work surface behind both editors. The grid stays in window
-/// coordinates and never enters the image or video rendering pipeline.
-struct WorkspaceBackdrop: View {
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiate
-    var body: some View {
-        Canvas { context, size in
-            let rect = CGRect(origin: .zero, size: size)
-            context.fill(Path(rect), with: .color(Color.stage))
-            guard !differentiate else { return }
-            var dots = Path()
-            for y in stride(from: CGFloat(6), through: size.height, by: 18) {
-                for x in stride(from: CGFloat(6), through: size.width, by: 18) {
-                    dots.addEllipse(in: CGRect(x: x, y: y, width: 1.15, height: 1.15))
-                }
-            }
-            context.fill(dots, with: .color(scheme == .dark ? .white.opacity(0.085) : .black.opacity(0.08)))
-        }.allowsHitTesting(false).accessibilityHidden(true)
-    }
-}
-
 struct ToolDivider: View {
-    var body: some View { Hairline(vertical: true).frame(height: 19).padding(.horizontal, 6) }
+    var body: some View { Hairline(vertical: true).frame(height: 18).padding(.horizontal, 5) }
 }
 
 struct DocumentState: View {
@@ -355,17 +335,47 @@ struct DocumentState: View {
     var redacted = false
     var compact = false
     var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: failed ? "exclamationmark.triangle.fill" : redacted ? "lock.fill" : "checkmark.circle.fill")
-                .foregroundStyle(failed ? Color.red : redacted ? Color.ember : Color.brand)
+        HStack(spacing: 5) {
+            if failed || redacted {
+                Image(systemName: failed ? "exclamationmark.triangle.fill" : "lock.fill")
+                    .font(.system(size: 10, weight: .semibold)).foregroundStyle(failed ? Color.red : Color.quiet)
+            }
             if failed {
-                Text("Save failed. Export a copy.").foregroundStyle(.red)
+                Text(compact ? "Save failed" : "Save failed. Export a copy.").foregroundStyle(.red)
             } else if redacted {
                 Text(compact ? "Original in history" : "History keeps the unredacted original")
             } else {
                 Text(compact ? "Saved" : "Saved in history")
             }
-        }.lineLimit(1).font(.system(size: 12)).foregroundStyle(Color.quiet)
+        }.lineLimit(1).font(.system(size: 11)).foregroundStyle(Color.quiet)
             .help(failed ? "Save a copy outside history." : redacted ? "Copy and export flatten redactions. Local history and editable projects retain the original." : "Your edits are kept with the original in local history.")
+    }
+}
+
+/// Editors and history draw their toolbar in the title bar, beside the
+/// window buttons. The name sits where a document title would.
+struct WindowBar<Content: View>: View {
+    static var height: CGFloat { WindowHub.barHeight }
+    var leading: CGFloat = 80
+    @ViewBuilder var content: () -> Content
+    var body: some View {
+        HStack(spacing: 4, content: content)
+            .padding(.leading, leading).padding(.trailing, 11)
+            .frame(height: Self.height).frame(maxWidth: .infinity)
+            .background { Color.chrome.overlay(WindowDragArea()) }
+            .overlay(alignment: .bottom) { Hairline() }
+            .allowsWindowActivationEvents()
+    }
+}
+
+struct BarTitle<Detail: View>: View {
+    let name: String
+    @ViewBuilder var detail: () -> Detail
+    var body: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(name).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.ink)
+                .lineLimit(1).truncationMode(.middle).accessibilityAddTraits(.isHeader)
+            detail().font(.system(size: 11)).foregroundStyle(Color.quiet).lineLimit(1)
+        }.allowsHitTesting(false).help(name)
     }
 }

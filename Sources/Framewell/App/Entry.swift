@@ -6,7 +6,6 @@ import ScreenCaptureKit
 struct Framewell {
     @MainActor static func main() {
         let app = NSApplication.shared
-        BrandAssets.registerFonts()
         let delegate = FramewellApp()
         app.setActivationPolicy(.accessory)
         app.delegate = delegate
@@ -138,7 +137,7 @@ final class FramewellApp: NSObject, NSApplicationDelegate {
                         Task { @MainActor in
                             guard let self else { return }
                             do {
-                                try await self.receive(image, kind: .image, title: "Iceland poppy", editImmediately: true)
+                                try await self.receive(image, kind: .image, title: "Sample", editImmediately: true)
                                 self.hub.close("welcome")
                             } catch { showError(error, title: "Couldn’t open the selection") }
                         }

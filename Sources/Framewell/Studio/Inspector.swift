@@ -4,12 +4,12 @@ struct StudioInspector: View {
     @ObservedObject var model: StudioModel
     var body: some View {
         VStack(spacing: 0) {
-            IndexStrip(selection: $model.panel, items: StudioPanel.allCases, height: 52, name: { $0.rawValue }) { panel in
-                VStack(spacing: 4) {
-                    Image(systemName: panel.icon).font(.system(size: 15, weight: .medium)).frame(height: 17)
-                    Text(panel.rawValue).font(.system(size: 10.5, weight: .medium)).lineLimit(1).minimumScaleFactor(0.9)
+            IndexStrip(selection: $model.panel, items: StudioPanel.allCases, height: 46, name: { $0.rawValue }) { panel in
+                VStack(spacing: 2) {
+                    Image(systemName: panel.icon).font(.system(size: 13)).frame(height: 16)
+                    Text(panel.rawValue).font(.system(size: 10)).lineLimit(1).minimumScaleFactor(0.9)
                 }
-            }.padding(.horizontal, 9).padding(.top, 10)
+            }.padding(.horizontal, 12).padding(.top, 12)
             GeometryReader { geometry in
                 let compact = geometry.size.height < 555
                 ScrollView {
@@ -22,7 +22,7 @@ struct StudioInspector: View {
                         case .canvas: CanvasInspector(model: model)
                         case .audio: AudioInspector(model: model)
                         }
-                    }.font(.system(size: 12)).padding(.horizontal, 17).padding(.vertical, compact ? 13 : 17).frame(maxWidth: .infinity, alignment: .leading)
+                    }.font(.system(size: 12)).padding(.horizontal, 14).padding(.vertical, compact ? 11 : 14).frame(maxWidth: .infinity, alignment: .leading)
                 }.id(model.panel)
             }
         }.background(Color.panel)
@@ -32,7 +32,7 @@ struct StudioInspector: View {
 struct InspectorTitle: View {
     var name: String
     init(_ name: String) { self.name = name }
-    var body: some View { Text(name).font(.indexHeading(22)).tracking(-0.63).accessibilityAddTraits(.isHeader) }
+    var body: some View { Text(name).font(.heading(13)).frame(minHeight: 28).accessibilityAddTraits(.isHeader) }
 }
 
 private struct ClipInspector: View {

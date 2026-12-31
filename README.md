@@ -2,20 +2,20 @@
 
 A native macOS menu-bar app for screenshots, scrolling captures and screen recording. Annotate an image, edit a recording, or export a GIF. Captures and projects stay on your Mac. There’s no account, analytics, upload service or webcam capture.
 
-[Download for Mac](https://github.com/perkinsjr/framewell/releases/latest/download/Framewell.zip) · [Website](https://framewell-www-james-projects.unkey.app/) · [Watch the demo](https://framewell-www-james-projects.unkey.app/assets/demo.mp4) · [Report an issue](https://github.com/perkinsjr/framewell/issues)
+[Download for Mac](https://github.com/perkinsjr/framewell/releases/latest/download/Framewell.zip) · [Website](https://framewell-www-james-projects.unkey.app/) · [Report an issue](https://github.com/perkinsjr/framewell/issues)
 
-![Framewell screenshot editor showing a curved arrow and a numbered step on a poppy photograph](Docs/Previews/Window-Markup.png)
+![Framewell screenshot editor with numbered steps, an arrow and a redaction on an order page](Docs/Previews/Window-Markup.png)
 
 ## Install
 
 Framewell requires **macOS 15 or later**. The universal build supports Apple silicon and Intel Macs.
 
-Framewell 1.3.0 is signed with Developer ID and notarized by Apple.
+Framewell 1.4.0 is signed with Developer ID and notarized by Apple.
 
 1. Download [Framewell.zip](https://github.com/perkinsjr/framewell/releases/latest/download/Framewell.zip). To verify the ZIP, compare the output of `shasum -a 256 ~/Downloads/Framewell.zip` with the checksum on the [release page](https://github.com/perkinsjr/framewell/releases/latest).
 2. Double-click the ZIP if your browser hasn’t already expanded it. Quit any running copy of Framewell, then drag the app into Applications.
 3. Open Framewell from Applications. Look for the overlapping frames in the menu bar. There is no Dock icon.
-4. On the [welcome screen](Docs/Previews/Installed-Welcome.png), drag or resize the selection on the poppy and choose **Copy** or **Edit**. Choose **Try sample** for the video editor. Both work before you grant screen recording access.
+4. On the [welcome screen](Docs/Previews/Installed-Welcome.png), drag or resize the selection on the sample and choose **Copy** or **Edit**. Choose **Try sample** for the video editor. Both work before you grant screen recording access.
 
 If you’re upgrading from an earlier signature, macOS may ask you to allow screen recording again.
 
@@ -31,7 +31,7 @@ After a capture, choose **Edit last** to reopen it or **Preview** to restore the
 2. Press **⌃⌥1** and drag an area. Release to capture it. While the selection is active, Space switches between an area and a window. Escape or a right-click cancels.
 3. The screenshot is already on the clipboard. Drag the preview into another app, click to annotate, or use the preview buttons to copy, save, pin or extract text. The preview closes after eight seconds by default and stays open while the pointer is over it.
 
-Choose **Try sample** in the welcome window or **••• → Try Sample Video** in the menu bar to explore the editor before granting access. It opens a fresh local copy of the Folia [editable project](Docs/Examples/Walkthrough.framewell) with two clips, three zooms, a cursor track and a title. [Watch its 8.5-second export](Docs/Examples/Walkthrough.mp4). You can also choose **Open file** or drop a local file into Capture History.
+Choose **Try sample** in the welcome window or **••• → Try Sample Video** in the menu bar to explore the editor before granting access. It opens a fresh local copy of a sample [editable project](Docs/Examples/Walkthrough.framewell) with two clips, three zooms, a cursor track and a title. [Watch its 8.5-second export](Docs/Examples/Walkthrough.mp4). You can also choose **Open file** or drop a local file into Capture History.
 
 ## Shortcuts
 
@@ -59,7 +59,7 @@ Drag a pin to move it, scroll or pinch to resize, and right-click for opacity an
 
 ![History in dark mode with example captures](Docs/Previews/Window-History-Dark.png)
 
-Open **Capture History** with **⌃⌥7**. Use the filters above the thumbnails to switch between screenshots, recordings and scrolling captures. In a compact window the same choices appear in a menu. Choose the grid or list at the top right. Framewell remembers the layout.
+Open **Capture History** with **⌃⌥7**. Use the sidebar to switch between screenshots, recordings and scrolling captures. In a compact window the same choices appear in a menu. Choose the grid or list at the top right. Framewell remembers the layout.
 
 - Press **⌘F** to search by name, type, date or dimensions such as **1440x900**. Escape clears the search.
 - Click a thumbnail to edit it. For Quick Look, hover and click the eye, use the **•••** menu, or press Space with the thumbnail focused. Return opens the editor.
@@ -67,13 +67,13 @@ Open **Capture History** with **⌃⌥7**. Use the filters above the thumbnails 
 
 ## Annotate
 
-- Choose a tool from the row above the canvas, then drag on the image. **V** selects a mark. Move it with the mouse or nudge it with the arrow keys. Shift nudges ten pixels at a time. Hold Shift while drawing to constrain the angle or proportions.
+- Choose a tool from the toolbar, then drag on the image. **V** selects a mark. Move it with the mouse or nudge it with the arrow keys. Shift nudges ten pixels at a time. Hold Shift while drawing to constrain the angle or proportions.
 - Use **A** for arrows, **R** for rectangles, **O** for ellipses, **L** for lines, **P** for pencil, **H** for highlighter, **T** for text, **N** for steps and **S** for spotlight. Double-click text to edit it.
 - **X** adds a solid redaction. **M** pixelates and **B** blurs. Use solid redaction for private information. Copy, Save As and Drag PNG flatten the visible result. **History retains the unredacted original.** After editing, copy again if you want the clipboard to contain the redacted version.
 - **C** crops. Drag and press Return to apply. **G** adds an image. You can also paste an image with ⌘V or drop it onto the canvas. The **Markup** tab lists each annotation so you can select an obscured mark. Click the number above a slider to set an exact value.
 - Choose **Canvas** for aspect ratio, padding, corner radius, shadow, solids and gradients. New images and movies start with no background. **Poppy** and **Iris** add photographs, and **Blueprint** and **Vermilion** add line patterns. Projects saved in 1.1 with Headlands or Afterglow keep their original artwork.
 - ⌘Z undoes an edit, ⇧⌘Z redoes it, ⌘D duplicates a selection and Delete removes it. Pinch to zoom, hold Space and drag to pan, and use ⌘0 to fit.
-- ⌘C copies the rendered image. ⌘S saves a PNG, JPEG or TIFF. Resize changes the exported width and preserves the aspect ratio.
+- ⌘C copies the rendered image. ⌘S saves a PNG, JPEG or TIFF. Choose the format below the canvas. The **•••** menu rotates, flips, resizes, pins and copies text. Resize changes the exported width and preserves the aspect ratio.
 
 ## Record and edit video
 
@@ -88,7 +88,7 @@ Open **Capture History** with **⌃⌥7**. Use the filters above the thumbnails 
 7. Set the level of each available recording track in **Audio**. Use **+ Media → Add Audio** to place a local audio file at the playhead. Drag its waveform or use **At Playhead** to move it. Select it to trim, split with **⌘B**, duplicate, apply fades or adjust the volume. Added audio stays at its timeline position when video cuts change. Export trims sound at the end of the video.
 8. Use the camera button to open an edited frame as an image. **⌘E** or **⌘S** opens export. Choose MP4 with audio or a silent looping GIF, a maximum edge and a frame rate. A canceled export leaves a previous destination intact.
 
-![Cursor choices, the Poppy background and the timeline at 2×](Docs/Previews/Window-Timeline-Detail.png)
+![Cursor choices and the timeline at 2×](Docs/Previews/Window-Timeline-Detail.png)
 
 [View the audio editor](Docs/Previews/Audio.png) · [MP4 export](Docs/Previews/Export.png) · [GIF export](Docs/Previews/Export-GIF.png)
 
@@ -129,7 +129,7 @@ After Apple accepts the build, run `Tools/release.sh finish <archive>` with the 
 
 To make a disk image with a local Developer ID Application certificate, set `SIGN_IDENTITY` and `NOTARY_PROFILE` and run `Tools/package.sh`. Without these values the disk image is for local testing only.
 
-The [app icon](Tools/Icon.swift), [frame outlines](Sources/Framewell/Support/Identity.swift) and [canvas patterns](Sources/Framewell/Support/Style.swift) are drawn locally. The bundle includes an editable sample project, the original backgrounds for older projects and two fonts registered only inside Framewell. See the licenses for [Inter](Resources/Design/inter-license.txt) and [Instrument Serif](Resources/Design/instrument-license.txt).
+The [app icon](Tools/Icon.swift), [frame outlines](Sources/Framewell/Support/Identity.swift) and [canvas patterns](Sources/Framewell/Support/Style.swift) are drawn locally. The bundle includes an editable sample project, a sample screenshot and the original backgrounds for older projects.
 
 ## Privacy and support
 

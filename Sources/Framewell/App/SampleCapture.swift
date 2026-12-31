@@ -44,24 +44,19 @@ struct SampleCapture: View {
     @State private var copied = false
     @State private var feedback: Task<Void, Never>?
     @FocusState private var focused: Bool
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduce
-    @Environment(\.accessibilityReduceTransparency) private var opaque
 
     var body: some View {
         GeometryReader { proxy in
             let scale = proxy.size.width / SampleCrop.photo.width
             let box = selection.rect.scaled(scale)
             ZStack(alignment: .topLeading) {
-                BotanicalImage()
-                    .mask(LinearGradient(stops: [
-                        .init(color: .clear, location: 0),
-                        .init(color: .black.opacity(scheme == .dark ? 0.08 : 0.17), location: 0.085),
-                        .init(color: .black.opacity(scheme == .dark ? 0.28 : 0.51), location: 0.164),
-                        .init(color: .black.opacity(0.78), location: 0.267),
-                        .init(color: .black, location: 0.324)
-                    ], startPoint: .leading, endPoint: .trailing))
-                if BrandAssets.poppy != nil {
+                if let image = BrandAssets.sample {
+                    Image(decorative: image, scale: 1).resizable().interpolation(.high)
+                    Path { path in
+                        path.addRect(proxy.size.rect)
+                        path.addRect(box)
+                    }.fill(Color.black.opacity(0.34), style: FillStyle(eoFill: true)).allowsHitTesting(false)
                     outline(box: box, scale: scale)
                     controls
                         .position(x: proxy.size.width * 0.66, y: proxy.size.height * 0.854)
@@ -126,7 +121,7 @@ struct SampleCapture: View {
             return .handled
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Sample screenshot of an Iceland poppy")
+        .accessibilityLabel("Sample screenshot of a calendar")
         .accessibilityValue(selection.rect.size.pixels)
         .accessibilityHint("Use arrow keys to move the selection. Hold Shift and use arrow keys to resize.")
         .help("Drag to move, or resize with a handle")
@@ -139,7 +134,7 @@ struct SampleCapture: View {
                 withAnimation(reduce ? nil : .easeOut(duration: 0.18)) { selection = SampleCrop() }
             } label: {
                 Image(systemName: "arrow.counterclockwise").font(.system(size: 14, weight: .medium)).frame(width: 29, height: 30)
-            }.buttonStyle(RowStyle(radius: 9)).accessibilityLabel("Reset selection")
+            }.buttonStyle(RowStyle()).accessibilityLabel("Reset selection")
                 .help("Reset selection").disabled(selection.rect == SampleCrop.initial)
                 .opacity(selection.rect == SampleCrop.initial ? 0.45 : 1)
             Rectangle().fill(Color.midnight.opacity(0.16)).frame(width: 0.7, height: 18).padding(.horizontal, 4)
@@ -147,22 +142,21 @@ struct SampleCapture: View {
                 if let image = sample { edit(image) }
             } label: {
                 IconGroupLabel(symbol: "pencil.tip", title: "Edit", size: 14).padding(.horizontal, 9).frame(height: 30)
-            }.buttonStyle(RowStyle(radius: 9)).help("Open the selection in the image editor")
+            }.buttonStyle(RowStyle()).help("Open the selection in the image editor")
             Button(action: copy) {
                 IconGroupLabel(symbol: copied ? "checkmark" : "doc.on.doc", title: copied ? "Copied" : "Copy")
                     .foregroundStyle(.white).frame(width: 84, height: 31)
-                    .background(Color.cobalt, in: Capsule(style: .circular))
+                    .background(Color.cobalt, in: RoundedRectangle(cornerRadius: 6))
             }.buttonStyle(.plain).help("Copy the selected part of this sample")
         }.font(.system(size: 12.5, weight: .semibold)).padding(5).padding(.leading, 2)
             .foregroundStyle(Color.midnight)
-            .background(.white.opacity(opaque ? 1 : 0.91), in: Capsule(style: .circular))
-            .overlay(Capsule(style: .circular).strokeBorder(.white.opacity(0.65), lineWidth: 0.7))
-            .shadow(color: Color.midnight.opacity(0.14), radius: 13, y: 7)
+            .background(.white, in: RoundedRectangle(cornerRadius: 10))
+            .shadow(color: Color.midnight.opacity(0.2), radius: 10, y: 5)
             .shadow(color: Color.midnight.opacity(0.10), radius: 2, y: 1)
             .fixedSize()
     }
 
-    private var sample: CGImage? { BrandAssets.poppy.flatMap(selection.crop) }
+    private var sample: CGImage? { BrandAssets.sample.flatMap(selection.crop) }
 
     private func copy() {
         guard let image = sample else { return }

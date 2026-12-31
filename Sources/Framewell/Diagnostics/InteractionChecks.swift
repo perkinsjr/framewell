@@ -29,15 +29,21 @@ extension Inspection {
         try await Task.sleep(for: .milliseconds(120))
     }
 
-    private static func checkWindow<V: View>(_ view: V, size: CGSize) async throws -> NSWindow {
-        let window = NSWindow(contentRect: size.rect, styleMask: [.titled, .closable], backing: .buffered, defer: false)
+    private static func checkWindow<V: View>(_ view: V, size: CGSize, as id: String? = nil) async throws -> NSWindow {
+        // Editors and history put controls in the title bar, so check those
+        // through the same window configuration the app uses.
+        let window: NSWindow
+        if let id {
+            window = WindowHub.makeWindow(id: id, title: "Check", size: size, resizable: true, body: view)
+        } else {
+            window = NSWindow(contentRect: size.rect, styleMask: [.titled, .closable], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            let host = NSHostingView(rootView: view.tint(.brand))
+            host.sizingOptions = []
+            window.contentView = host
+            window.setContentSize(size)
+        }
         window.hidesOnDeactivate = false
-        window.isReleasedWhenClosed = false
-        window.titlebarSeparatorStyle = .none
-        let host = NSHostingView(rootView: view.tint(.brand))
-        host.sizingOptions = []
-        window.contentView = host
-        window.setContentSize(size)
         window.setFrameOrigin(CGPoint(x: -25000, y: -25000))
         window.makeKeyAndOrderFront(nil)
         try await Task.sleep(for: .milliseconds(200))
@@ -83,29 +89,29 @@ extension Inspection {
         let order: [CaptureAction] = [.area, .window, .display, .recording, .scroll, .text, .delayed, .repeatArea, .history]
         for (row, action) in order.enumerated() {
             selectedAction = nil
-            try await click(CGPoint(x: 140, y: 77 + 38 * CGFloat(row) + (row >= 4 ? 13 : 0) + (row == 8 ? 13 : 0)), in: panelWindow)
+            try await click(CGPoint(x: 140, y: 60 + 32 * CGFloat(row) + (row >= 4 ? 11 : 0) + (row == 8 ? 11 : 0)), in: panelWindow)
             guard action == selectedAction else { throw UserFailure("Expected \(action.rawValue), got \(selectedAction?.rawValue ?? "nothing")") }
         }
         log("All nine capture menu rows received their own click.")
         let setup = RecordSetup(settings: settings, choose: {}, cancel: {})
         let recordingWindow = try await checkWindow(setup, size: RecordSetup.size)
         defer { recordingWindow.close() }
-        for (x, kind) in [(412, SourceKind.display), (92, .area), (250, .window)] {
-            try await click(CGPoint(x: x, y: 113), in: recordingWindow)
+        for (x, kind) in [(373, SourceKind.display), (86, .area), (230, .window)] {
+            try await click(CGPoint(x: x, y: 88), in: recordingWindow)
             guard settings.value.record.source == kind else { throw UserFailure("Wrong recording source") }
         }
-        try await click(CGPoint(x: 479, y: 239), in: recordingWindow)
+        try await click(CGPoint(x: 412, y: 168), in: recordingWindow)
         guard settings.value.record.source == .window, settings.value.record.mic, !settings.value.record.macAudio else {
             throw UserFailure("Source or microphone setting did not toggle.")
         }
-        try await click(CGPoint(x: 479, y: 239), in: recordingWindow)
+        try await click(CGPoint(x: 412, y: 168), in: recordingWindow)
         guard !settings.value.record.mic else { throw UserFailure("Microphone toggle did not turn off.") }
         log("Recording source and microphone switch hit tests passed with isolated preferences.")
         let settingsWindow = try await checkWindow(SettingsView(settings: settings, hotkeys: Shortcuts(), permissions: Permissions()), size: SettingsView.size)
         defer { settingsWindow.close() }
-        try await click(CGPoint(x: 240, y: 300), in: settingsWindow)
+        try await click(CGPoint(x: 226, y: 270), in: settingsWindow)
         guard settings.value.corner == .topLeft else { throw UserFailure("Corner control failed") }
-        try await click(CGPoint(x: 333, y: 352), in: settingsWindow)
+        try await click(CGPoint(x: 334, y: 328), in: settingsWindow)
         guard settings.value.corner == .bottomRight else { throw UserFailure("Corner reset failed") }
         log("Both preview-corner changes reached the settings model.")
         try await checkWelcome(settings)
@@ -128,14 +134,14 @@ extension Inspection {
         let window = try await checkWindow(welcome, size: Welcome.size)
         defer { window.close() }
         guard permissions.canCapture else { throw UserFailure("Test access changed during setup.") }
-        for x in [110, 276] { try await click(CGPoint(x: x, y: 351), in: window) }
-        for x in [80, 204, 341, 795] { try await click(CGPoint(x: x, y: 460), in: window) }
+        for x in [95, 235] { try await click(CGPoint(x: x, y: 365), in: window) }
+        for x in [78, 193, 320, 805] { try await click(CGPoint(x: x, y: 460), in: window) }
         guard choices == [.area, .recording, .history], footer == ["open", "sample", "done"] else {
             throw UserFailure("Unexpected welcome actions \(choices), \(footer).")
         }
         log("Welcome capture actions, Open file, Try sample and Done fired in order.")
-        guard let image = BrandAssets.poppy, let start = SampleCrop().crop(image) else {
-            throw UserFailure("The bundled sample photo is missing or has the wrong dimensions.")
+        guard let image = BrandAssets.sample, let start = SampleCrop().crop(image) else {
+            throw UserFailure("The bundled sample picture is missing or has the wrong dimensions.")
         }
         try await click(CGPoint(x: 652, y: 160), in: window, dragTo: CGPoint(x: 628, y: 173))
         try await click(CGPoint(x: 627, y: 360), in: window)
@@ -201,26 +207,29 @@ extension Inspection {
         var actions = noActions
         actions.edit = { opened = $0 }
         let history = HistoryView(library: library, settings: settings, actions: actions, capture: {}, record: {}, open: {}, preferences: {})
-        let grid = try await checkWindow(history, size: HistoryView.size)
+        let grid = try await checkWindow(history, size: HistoryView.size, as: "history")
         defer { grid.close() }
-        try await click(CGPoint(x: 291, y: 91), in: grid)
-        try await click(CGPoint(x: 144, y: 232), in: grid)
+        try await click(CGPoint(x: 90, y: 132), in: grid)
+        try await click(CGPoint(x: 300, y: 160), in: grid)
         guard opened == nil else { throw UserFailure("Recordings showed a screenshot.") }
-        try await click(CGPoint(x: 178, y: 91), in: grid)
-        try await click(CGPoint(x: 144, y: 232), in: grid)
+        try await click(CGPoint(x: 90, y: 103), in: grid)
+        try await click(CGPoint(x: 300, y: 160), in: grid)
         guard opened?.id == item.id else { throw UserFailure("Screenshot filter lost the capture.") }
         log("Recordings hid the screenshot. Screenshots restored the grid and opened the correct item.")
         grid.orderOut(nil)
         opened = nil
-        let window = try await checkWindow(history, size: .init(width: 690, height: 430))
+        let window = try await checkWindow(history, size: .init(width: 690, height: 430), as: "history")
         defer { window.close() }
-        try await click(CGPoint(x: 412, y: 27), in: window)
+        try await click(CGPoint(x: 366, y: 26), in: window)
         guard settings.store.string(forKey: "HistoryLayout") == HistoryLayout.list.rawValue else {
             throw UserFailure("List view was not remembered")
         }
-        try await click(CGPoint(x: 52, y: 145), in: window)
+        // The gap between the title and the filter is the window's drag area.
+        guard let target = window.contentView?.hitTest(window.contentView!.convert(CGPoint(x: 192, y: 26), to: window.contentView!.superview)),
+              target is WindowDragArea.Area else { throw UserFailure("The toolbar's empty space can't move the window.") }
+        try await click(CGPoint(x: 70, y: 131), in: window)
         guard opened?.id == item.id else { throw UserFailure("History did not open the correct item.") }
-        try await click(CGPoint(x: 512, y: 145), in: window)
+        try await click(CGPoint(x: 527, y: 131), in: window)
         try await Task.sleep(for: .milliseconds(540))
         let panel = QLPreviewPanel.sharedPreviewPanelExists() ? QLPreviewPanel.shared() : nil
         if let panel, panel.isVisible {
@@ -241,23 +250,23 @@ extension Inspection {
         let image = Bitmap.draw(CGSize(width: 1440, height: 900)) { interface($0, time: 0.6) }!
         let (item, _) = try files.saveImage(image, kind: .window)
         let model = ImageModel(original: image, item: item, files: files, document: Artwork(), pin: { _ in }, recognize: { _ in }, notice: { _ in })
-        let imageWindow = try await checkWindow(ImageEditor(model: model), size: .init(width: 1136, height: 736))
+        let imageWindow = try await checkWindow(ImageEditor(model: model), size: .init(width: 1136, height: 736), as: "edit-image")
         defer { imageWindow.close(); model.close() }
-        try await click(CGPoint(x: 247, y: 80), in: imageWindow)
+        try await click(CGPoint(x: 405, y: 26), in: imageWindow)
         guard model.tool == .box else { throw UserFailure("Rectangle tool hit test failed.") }
         try await click(CGPoint(x: 205, y: 205), in: imageWindow, dragTo: CGPoint(x: 411, y: 350))
         guard model.mark?.tool == .box else { throw UserFailure("Creating a rectangle in the live editor failed.") }
         let first = model.selected
-        try await click(CGPoint(x: 164, y: 80), in: imageWindow)
+        try await click(CGPoint(x: 349, y: 26), in: imageWindow)
         guard model.tool == .arrow else { throw UserFailure("Arrow tool hit test failed.") }
         try await click(CGPoint(x: 220, y: 355), in: imageWindow, dragTo: CGPoint(x: 388, y: 340))
         guard model.mark?.tool == .arrow, model.document.marks.count == 2 else { throw UserFailure("Arrow drawing failed.") }
-        try await click(CGPoint(x: 941, y: 550), in: imageWindow)
+        try await click(CGPoint(x: 941, y: 525), in: imageWindow)
         guard model.selected == first && model.tool == .select else { throw UserFailure("Selecting an earlier layer failed.") }
-        try await click(CGPoint(x: 1054, y: 80), in: imageWindow)
-        try await click(CGPoint(x: 918, y: 222), in: imageWindow)
+        try await click(CGPoint(x: 1063, y: 80), in: imageWindow)
+        try await click(CGPoint(x: 916, y: 350), in: imageWindow)
         guard model.frameTab, model.document.style.background == .poppy else { throw UserFailure("Photo preset hit test failed.") }
-        try await click(CGPoint(x: 918, y: 283), in: imageWindow)
+        try await click(CGPoint(x: 1036, y: 350), in: imageWindow)
         guard model.document.style.background == .blueprint else { throw UserFailure("Pattern preset hit test failed.") }
         log("Live image editor drew two marks, reselected the earlier mark and applied a canvas preset.")
         guard let project = Bundle.main.url(forResource: "Walkthrough", withExtension: "framewell") else { throw UserFailure("No movie sample") }
@@ -266,43 +275,43 @@ extension Inspection {
         let pointer = try JSONDecoder().decode(PointerTrack.self, from: Data(contentsOf: files.pointer(video)))
         guard let data = try files.loadEdits(MovieProject.self, for: video) else { throw UserFailure("No sample timeline") }
         let studio = StudioModel(item: video, files: files, source: source, pointer: pointer, project: data, notice: { _ in }, still: { _ in })
-        let videoWindow = try await checkWindow(StudioView(model: studio), size: .init(width: 1210, height: 805))
+        let videoWindow = try await checkWindow(StudioView(model: studio), size: .init(width: 1210, height: 805), as: "edit-movie")
         defer { videoWindow.close(); studio.close() }
-        try await click(CGPoint(x: 994, y: 82), in: videoWindow)
+        try await click(CGPoint(x: 1016, y: 87), in: videoWindow)
         guard studio.panel == .zoom else { throw UserFailure("Zoom inspector did not open") }
         let firstZoom = studio.zoomID
-        try await click(CGPoint(x: 1178, y: 187), in: videoWindow)
+        try await click(CGPoint(x: 1182, y: 181), in: videoWindow)
         guard studio.zoomID != firstZoom else { throw UserFailure("Next focus button failed.") }
-        try await click(CGPoint(x: 1175, y: 392), in: videoWindow)
+        try await click(CGPoint(x: 1180, y: 385), in: videoWindow)
         guard studio.zoom?.followsPointer == true else { throw UserFailure("Follow cursor did not engage.") }
-        try await click(CGPoint(x: 1169, y: 450), in: videoWindow, dragTo: CGPoint(x: 1245, y: 450))
+        try await click(CGPoint(x: 1169, y: 440), in: videoWindow, dragTo: CGPoint(x: 1245, y: 440))
         guard studio.zoom?.factor == 5 else { throw UserFailure("Dragging magnification past the edge did not clamp.") }
-        try await click(CGPoint(x: 988, y: 450), in: videoWindow)
+        try await click(CGPoint(x: 988, y: 440), in: videoWindow)
         guard let factor = studio.zoom?.factor, factor < 2 && factor > 1.3 else { throw UserFailure("Magnification rail click failed.") }
-        try await click(CGPoint(x: 1065, y: 292), in: videoWindow, dragTo: CGPoint(x: 1117, y: 326))
+        try await click(CGPoint(x: 1065, y: 292), in: videoWindow, dragTo: CGPoint(x: 1135, y: 330))
         guard let cue = studio.zoom, !cue.followsPointer, cue.center.x > 0.7, cue.center.y > 0.6 else { throw UserFailure("Zoom overview drag failed.") }
         log("Dragging moved the zoom center to \(cue.center) and turned off pointer following.")
-        try await click(CGPoint(x: 1065, y: 292), in: videoWindow, dragTo: CGPoint(x: 1198, y: 395))
+        try await click(CGPoint(x: 1065, y: 292), in: videoWindow, dragTo: CGPoint(x: 1208, y: 420))
         guard studio.zoom?.center == CGPoint(x: 1, y: 1) else { throw UserFailure("Zoom target escaped its bounds.") }
-        try await click(CGPoint(x: 1105, y: 279), in: videoWindow)
+        try await click(CGPoint(x: 1120, y: 268), in: videoWindow)
         guard let center = studio.zoom?.center, center.x > 0.65, center.y < 0.5 else { throw UserFailure("Zoom overview click failed.") }
         let originalEnd = cue.end
-        let inX = 945 + 240 * cue.start / data.sourceDuration
-        try await click(CGPoint(x: inX, y: 592), in: videoWindow, dragTo: CGPoint(x: 988, y: 592))
+        let inX = 963 + 226 * cue.start / data.sourceDuration
+        try await click(CGPoint(x: inX, y: 572), in: videoWindow, dragTo: CGPoint(x: 1000, y: 572))
         guard let trimmed = studio.zoom, trimmed.start < cue.start, trimmed.end == originalEnd else {
             throw UserFailure("Moving the In handle changed the wrong endpoint.")
         }
         log("Zoom map, magnification and source range handled clicks and out-of-bounds drags.")
-        try await click(CGPoint(x: 322, y: 640), in: videoWindow, dragTo: CGPoint(x: 580, y: 640))
+        try await click(CGPoint(x: 322, y: 640), in: videoWindow, dragTo: CGPoint(x: 592, y: 640))
         guard (4.8...5.2).contains(studio.position) else { throw UserFailure("Timeline ruler scrub failed at \(studio.position).") }
-        try await click(CGPoint(x: 892, y: 605), in: videoWindow)
+        try await click(CGPoint(x: 913, y: 608), in: videoWindow)
         guard studio.timelineZoom > 1 else { throw UserFailure("Increasing timeline zoom failed.") }
-        try await click(CGPoint(x: 1040, y: 82), in: videoWindow)
+        try await click(CGPoint(x: 1055, y: 87), in: videoWindow)
         guard studio.panel == .cursor else { throw UserFailure("Cursor inspector failed to open.") }
-        try await click(CGPoint(x: 1163, y: 206), in: videoWindow)
+        try await click(CGPoint(x: 1168, y: 193), in: videoWindow)
         guard studio.project.cursor.shape == .dot else { throw UserFailure("Cursor shape selection failed.") }
         log("Video inspector changed zoom focus, timeline scale and the rendered cursor shape.")
-        try await click(CGPoint(x: 50, y: 602), in: videoWindow)
+        try await click(CGPoint(x: 50, y: 608), in: videoWindow)
         guard let field = videoWindow.firstResponder as? NSTextView else { throw UserFailure("The playhead time field did not receive focus.") }
         field.insertText("0:02.75", replacementRange: NSRange(location: 0, length: (field.string as NSString).length))
         field.doCommand(by: #selector(NSResponder.insertNewline(_:)))

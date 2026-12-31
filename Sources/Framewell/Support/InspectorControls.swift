@@ -32,7 +32,7 @@ struct Scrubber: View {
     var body: some View {
         VStack(spacing: 2) {
             HStack {
-                Text(name).font(.system(size: 12.5, weight: .medium))
+                Text(name).font(.system(size: 12))
                 Spacer(minLength: 4)
                 if entry != nil {
                     TextField(name, text: Binding(get: { entry ?? number }, set: { entry = $0 }))
@@ -45,12 +45,10 @@ struct Scrubber: View {
                         .onChange(of: typing) { if !typing { submit() } }
                 } else {
                     Button { entry = number } label: {
-                        Text(number + suffix).font(.system(size: 11.5, weight: .medium, design: .monospaced))
-                            .foregroundStyle(Color.ink).lineLimit(1).padding(.horizontal, 7)
-                            .frame(minWidth: 51, minHeight: 22)
-                            .background(Color.surface, in: RoundedRectangle(cornerRadius: 6))
-                            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color.rule, lineWidth: 0.8))
-                    }.buttonStyle(RowStyle(radius: 6)).help("Enter an exact value for \(name.lowercased())")
+                        Text(number + suffix).font(.system(size: 11.5)).monospacedDigit()
+                            .foregroundStyle(Color.quiet).lineLimit(1).padding(.horizontal, 5)
+                            .frame(minWidth: 44, minHeight: 20, alignment: .trailing)
+                    }.buttonStyle(RowStyle(radius: 5)).help("Enter an exact value for \(name.lowercased())")
                         .accessibilityLabel("Set \(name)").accessibilityValue(number + suffix)
                 }
             }
@@ -77,7 +75,7 @@ struct ValueRail: View {
             let position = width * ((value - range.lowerBound) / extent).clamped(0, 1)
             let base = range.lowerBound < 0 && range.upperBound > 0 ? width * (-range.lowerBound / extent) : 0
             ZStack(alignment: .leading) {
-                Capsule().fill(Color.adaptive(0xD6D5CE, 0x505053)).frame(height: 4)
+                Capsule().fill(Color.rail).frame(height: 4)
                 Capsule().fill(Color.brand)
                     .frame(width: abs(position - base) + (base == 0 ? diameter / 2 : 0), height: 4)
                     .offset(x: min(base, position) + (base == 0 ? 0 : diameter / 2))
@@ -119,13 +117,11 @@ struct BackgroundControls: View {
                     SectionHeading("Background")
                     Text(style.background.rawValue).font(.system(size: 12)).foregroundStyle(Color.quiet)
                 }
-                LazyVGrid(columns: Array(repeating: .init(.flexible(), spacing: 9), count: 2), spacing: 9) {
-                    ForEach(Background.featured) { preset($0, height: 47) }
-                }
                 LazyVGrid(columns: Array(repeating: .init(.flexible(), spacing: 8), count: 4), spacing: 8) {
                     ForEach(Background.swatches.filter { includeNone || $0 != .none }) { bg in
-                        preset(bg, height: 31)
+                        preset(bg, height: 30)
                     }
+                    ForEach(Background.featured) { preset($0, height: 30) }
                 }
                 if style.background == .custom {
                     ColorPicker("Fill color", selection: Binding(get: { style.custom.color }, set: { style.custom = Ink($0) }), supportsOpacity: false)
@@ -140,7 +136,7 @@ struct BackgroundControls: View {
 
     private func preset(_ bg: Background, height: CGFloat) -> some View {
         let active = style.background == bg
-        let radius: CGFloat = height > 36 ? 10 : 7
+        let radius: CGFloat = 6
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         return Button {
             var next = style
@@ -177,7 +173,7 @@ struct InlineTip: View {
     var body: some View {
         HStack(alignment: .top, spacing: 7) {
             Image(systemName: icon).font(.system(size: 13, weight: .medium))
-                .foregroundStyle(warning ? Color.ember : Color.brand)
+                .foregroundStyle(warning ? Color.ember : Color.quiet)
             Text(text).font(.system(size: 12)).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(Color.quiet).frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -194,14 +190,14 @@ struct InspectorMenu<Items: View>: View {
             items()
         } label: {
             HStack(spacing: 9) {
-                Image(systemName: symbol).foregroundStyle(Color.brand)
+                Image(systemName: symbol).foregroundStyle(Color.quiet)
                 Text(value).font(.system(size: 12.5, weight: .medium)).lineLimit(1).truncationMode(.middle)
                 Spacer(minLength: 2)
                 Image(systemName: "chevron.down").font(.system(size: 10, weight: .bold)).foregroundStyle(Color.quiet)
-            }.padding(.horizontal, 10).frame(height: 32)
-                .background(Color.surface, in: RoundedRectangle(cornerRadius: 8))
-                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.rule, lineWidth: 0.7))
-        }.menuStyle(.button).buttonStyle(RowStyle(radius: 8)).menuIndicator(.hidden)
+            }.padding(.horizontal, 10).frame(height: 28)
+                .background(Color.surface, in: RoundedRectangle(cornerRadius: 6))
+                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color.rule, lineWidth: 0.7))
+        }.menuStyle(.button).buttonStyle(RowStyle(radius: 6)).menuIndicator(.hidden)
             .accessibilityLabel(title).accessibilityValue(value)
     }
 }

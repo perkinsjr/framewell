@@ -10,21 +10,20 @@ struct StudioView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let compact = proxy.size.width < 1130
+            let compact = proxy.size.width < 1000
             VStack(spacing: 0) {
                 actions(compact: compact)
-                Rule()
                 HStack(spacing: 0) {
                     VStack(spacing: 0) {
                         MovieStage(model: model)
                         Hairline()
                         Transport(model: model)
-                        Rule(weight: 1.1)
+                        Hairline()
                         Filmstrip(model: model)
                     }
                     if showInspector {
                         Hairline(vertical: true)
-                        StudioInspector(model: model).frame(width: compact ? 262 : 289)
+                        StudioInspector(model: model).frame(width: compact ? 252 : 268)
                             .transition(.move(edge: .trailing).combined(with: .opacity))
                     }
                 }.clipped()
@@ -36,9 +35,10 @@ struct StudioView: View {
     }
 
     private func actions(compact: Bool) -> some View {
-        HStack(spacing: 4) {
-            EditorHeading(name: "Video", compact: compact)
-            ToolDivider()
+        WindowBar {
+            BarTitle(name: model.item.title) {
+                DocumentState(failed: model.saveFailure, redacted: model.project.overlays.contains { $0.kind == .mask }, compact: true)
+            }.frame(minWidth: 44, maxWidth: compact ? 110 : 170, alignment: .leading).padding(.trailing, 4)
             ToolIcon("arrow.uturn.backward", "Undo (⌘Z)", action: model.undo).disabled(!model.canUndo)
             ToolIcon("arrow.uturn.forward", "Redo (⇧⌘Z)", action: model.redo).disabled(!model.canRedo)
             ToolDivider()
@@ -48,34 +48,30 @@ struct StudioView: View {
                 Button("Add Image…", systemImage: "photo.badge.plus") { model.addOverlay(.image) }
             } label: {
                 IconGroupLabel(symbol: "plus", title: "Media")
-            }.menuStyle(.button).buttonStyle(SoftButtonStyle(height: 31))
+            }.menuStyle(.button).buttonStyle(SoftButtonStyle(bordered: false))
                 .menuIndicator(.hidden).fixedSize().disabled(model.importing).help("Add a video, audio file or image")
-            Button(action: model.split) { IconGroupLabel(symbol: "scissors", title: "Split", size: 14) }
-                .buttonStyle(SoftButtonStyle(height: 31, bordered: false))
+            Button(action: model.split) { IconGroupLabel(symbol: "scissors", title: "Split") }
+                .buttonStyle(SoftButtonStyle(bordered: false))
                 .help(model.panel == .audio && model.sound != nil ? "Split selected audio at playhead (⌘B)" : "Split video at playhead (⌘B)")
-            Button(action: model.addZoom) { IconGroupLabel(symbol: "plus.magnifyingglass", title: "Zoom", size: 14) }
-                .buttonStyle(SoftButtonStyle(height: 31, bordered: false)).help("Add a zoom at the playhead")
+            Button(action: model.addZoom) { IconGroupLabel(symbol: "plus.magnifyingglass", title: "Zoom") }
+                .buttonStyle(SoftButtonStyle(bordered: false)).help("Add a zoom at the playhead")
             LayerMenu(model: model)
             Spacer(minLength: 3)
             if model.busy || model.importing { ProgressView().controlSize(.small).padding(.horizontal, 4) }
-            else if !compact { DocumentState(failed: model.saveFailure, redacted: model.project.overlays.contains { $0.kind == .mask }, compact: true).padding(.trailing, 8) }
             ToolIcon("camera", "Edit current frame as an image", action: model.exportStill)
-            ToolDivider()
             if compact {
                 ToolIcon("doc.badge.plus", "Save an editable project (⇧⌘S)", action: saveEditable)
                     .disabled(model.importing)
             } else {
-                Button(action: saveEditable) { IconGroupLabel(symbol: "doc.badge.plus", title: "Save project…") }
-                    .buttonStyle(SoftButtonStyle(height: 33, bordered: false))
+                Button("Save project…", action: saveEditable).buttonStyle(SoftButtonStyle()).padding(.leading, 4)
                     .disabled(model.importing).help("Save an editable project outside history (⇧⌘S)")
             }
-            Button { model.pause(); model.exportSheet = true } label: {
-                IconGroupLabel(symbol: "square.and.arrow.up", title: "Export…")
-            }.buttonStyle(PrimaryStyle()).padding(.leading, 3).disabled(model.importing)
+            Button("Export…") { model.pause(); model.exportSheet = true }
+                .buttonStyle(PrimaryStyle()).padding(.leading, 2).disabled(model.importing)
             ToolIcon("sidebar.right", showInspector ? "Hide inspector" : "Show inspector", selected: showInspector) {
                 withAnimation(reduce ? nil : .smooth(duration: 0.19)) { showInspector.toggle() }
-            }.padding(.leading, 6)
-        }.padding(.horizontal, 15).frame(height: 55)
+            }.padding(.leading, 2)
+        }
     }
 }
 
@@ -89,10 +85,10 @@ struct LayerMenu: View {
             }
         } label: {
             HStack(spacing: 6) {
-                IconGroupLabel(symbol: prominent ? "plus" : "square.3.layers.3d", title: prominent ? "Add layer" : "Layer", size: 14)
+                IconGroupLabel(symbol: prominent ? "plus" : "square.3.layers.3d", title: prominent ? "Add layer" : "Layer")
                 Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).foregroundStyle(Color.quiet)
             }
-        }.menuStyle(.button).buttonStyle(SoftButtonStyle(height: prominent ? 27 : 31, bordered: prominent))
+        }.menuStyle(.button).buttonStyle(SoftButtonStyle(height: prominent ? 26 : 28, bordered: prominent))
             .menuIndicator(.hidden).fixedSize().help("Add a layer at the playhead")
     }
 }
@@ -125,7 +121,7 @@ struct MovieStage: View {
             let k = area.width / layout.canvas.width
             let content = layout.content.scaled(k).offsetBy(dx: area.minX, dy: area.minY)
             ZStack {
-                WorkspaceBackdrop()
+                Color.stage
                 Group {
                     if let image = model.previewImage {
                         Image(decorative: image, scale: 1).resizable().scaledToFit()
@@ -134,12 +130,12 @@ struct MovieStage: View {
                     }
                 }.frame(width: max(1, area.width), height: max(1, area.height))
                     .background(Color.black)
-                    .shadow(color: .black.opacity(0.2), radius: 11, y: 4).position(area.center)
+                    .shadow(color: .black.opacity(0.16), radius: 8, y: 3).position(area.center)
                 if let error = model.error {
                     InlineTip(text: error, icon: "exclamationmark.triangle.fill", warning: true)
-                        .padding(15).frame(maxWidth: 390).background(Color.panel, in: RoundedRectangle(cornerRadius: 12))
+                        .padding(15).frame(maxWidth: 390).background(Color.panel, in: RoundedRectangle(cornerRadius: 8))
                 } else if !model.previewReady {
-                    ProgressView("Preparing preview").padding(18).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+                    ProgressView("Preparing preview").padding(18).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
                 } else if (model.panel == .zoom && model.zoom != nil) || (model.panel == .overlay && model.overlay != nil) {
                     EffectPlacement(model: model, size: content.size)
                         .frame(width: max(1, content.width), height: max(1, content.height))
@@ -162,20 +158,17 @@ private struct Transport: View {
                 Text("/").foregroundStyle(Color.quiet.opacity(0.7)).accessibilityHidden(true)
                 Text(model.duration.clock(fraction: true)).foregroundStyle(Color.quiet)
                     .accessibilityLabel("Total duration \(model.duration.clock(fraction: true))")
-            }.font(.system(size: 13, weight: .semibold, design: .monospaced))
+            }.font(.system(size: 12, weight: .medium)).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.78)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            HStack(spacing: 7) {
+            HStack(spacing: 2) {
                 ToolIcon("backward.end.fill", "Start") { model.seek(0) }
                 ToolIcon("backward.frame.fill", "Previous frame (←)") { model.seek(model.position - 1 / max(1, Double(model.source.fps))) }
                 Button(action: model.play) {
                     Image(systemName: model.playing ? "pause.fill" : "play.fill")
-                        .font(.system(size: 15, weight: .semibold))
-                        .offset(x: model.playing ? 0 : 1)
-                        .frame(width: 35, height: 35).foregroundStyle(.white)
-                        .background(Color.cobalt, in: Circle())
-                        .shadow(color: Color.cobalt.opacity(0.17), radius: 3, y: 2)
-                }.buttonStyle(.plain).disabled(model.busy || !model.previewReady)
+                        .font(.system(size: 17)).foregroundStyle(Color.ink)
+                        .offset(x: model.playing ? 0 : 1).frame(width: 36, height: 32)
+                }.buttonStyle(RowStyle()).disabled(model.busy || !model.previewReady)
                     .help("Play or pause (Space)").accessibilityLabel(model.playing ? "Pause" : "Play")
                 ToolIcon("forward.frame.fill", "Next frame (→)") { model.seek(model.position + 1 / max(1, Double(model.source.fps))) }
                 ToolIcon("forward.end.fill", "End") { model.seek(model.duration) }
@@ -185,12 +178,12 @@ private struct Transport: View {
                     .disabled(model.timelineZoom == 1)
                 Button { model.timelineZoom = 1 } label: {
                     Text(Double(model.timelineZoom).formatted(.number.precision(.fractionLength(0...2))) + "×")
-                        .font(.system(size: 12, weight: .medium)).monospacedDigit()
-                        .foregroundStyle(Color.quiet).frame(minWidth: 39, minHeight: 26)
+                        .font(.system(size: 11)).monospacedDigit()
+                        .foregroundStyle(Color.quiet).frame(minWidth: 36, minHeight: 26)
                 }.buttonStyle(RowStyle(radius: 6)).help("Fit the whole timeline").accessibilityLabel("Fit the whole timeline")
                 ToolIcon("plus.magnifyingglass", "Zoom in timeline") { model.timelineZoom = min(12, model.timelineZoom * 1.5) }
                     .disabled(model.timelineZoom == 12)
             }.frame(maxWidth: .infinity, alignment: .trailing)
-        }.padding(.horizontal, 19).frame(height: 50)
+        }.padding(.horizontal, 14).frame(height: 40)
     }
 }

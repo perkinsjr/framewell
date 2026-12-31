@@ -194,7 +194,7 @@ struct SectionHeading: View {
     let title: String
     init(_ text: String) { title = text }
     var body: some View {
-        Text(title).font(.system(size: 14, weight: .semibold)).tracking(-0.23)
+        Text(title).font(.system(size: 12, weight: .semibold))
             .foregroundStyle(Color.ink).frame(maxWidth: .infinity, alignment: .leading).accessibilityAddTraits(.isHeader)
     }
 }
@@ -214,11 +214,11 @@ struct ToolIcon: View {
     }
     var body: some View {
         Button(action: action) {
-            Image(systemName: name).font(.system(size: 15, weight: .medium))
+            Image(systemName: name).font(.system(size: 14, weight: .regular))
                 .symbolRenderingMode(.monochrome)
-                .frame(width: 32, height: 31)
+                .frame(width: 28, height: 28)
                 .foregroundStyle(selected ? Color.brand : Color.ink)
-                .background(selected ? Color.selection : (hover ? Color.primary.opacity(0.07) : Color.clear), in: RoundedRectangle(cornerRadius: 9))
+                .background(selected ? Color.selection : (hover ? Color.primary.opacity(0.07) : Color.clear), in: RoundedRectangle(cornerRadius: 6))
                 .contentShape(Rectangle())
         }.buttonStyle(.plain).help(label).accessibilityLabel(label)
             .opacity(enabled ? 1 : 0.35).onHover { hover = $0 }
