@@ -23,7 +23,7 @@ The test starts its own temporary server. Set `BASE_URL` to check a deployment, 
 ## Publishing a release
 
 1. From the repository root on a Mac, use `Tools/release.sh submit`. After notarization, use `Tools/release.sh finish <archive>`. This checks the app inside the ZIP with Gatekeeper and validates the stapled ticket.
-2. Publish `Framewell.zip` and `Framewell.zip.sha256` as release assets for the matching Git tag, such as `v1.3.0`.
+2. Publish `Framewell.zip` and `Framewell.zip.sha256` as release assets for the matching Git tag, such as `v1.4.0`.
 3. Update [release.json](release.json) with the version without the leading v, exact byte size, and SHA-256 of the published ZIP. Set `notarized` to true only after successful Apple notarization and ticket validation.
 4. Push the change to `main`. Unkey builds the [Dockerfile](Dockerfile) with `Site` as the build context and deploys the site. Verify that `/download` redirects to that release and the downloaded file matches the published checksum.
 
