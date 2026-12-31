@@ -10,7 +10,7 @@ A native macOS menu-bar app for screenshots, scrolling captures and screen recor
 
 Framewell requires **macOS 15 or later**. The universal build supports Apple silicon and Intel Macs.
 
-Framewell 1.5.0 is signed with Developer ID and notarized by Apple.
+Framewell 1.5.1 is signed with Developer ID and notarized by Apple.
 
 1. Download [Framewell.zip](https://github.com/perkinsjr/framewell/releases/latest/download/Framewell.zip). To verify the ZIP, compare the output of `shasum -a 256 ~/Downloads/Framewell.zip` with the checksum on the [release page](https://github.com/perkinsjr/framewell/releases/latest).
 2. Double-click the ZIP if your browser hasn’t already expanded it. Quit any running copy of Framewell, then drag the app into Applications.
