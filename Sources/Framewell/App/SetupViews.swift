@@ -30,15 +30,20 @@ struct SettingsView: View {
     @ObservedObject var settings: Settings
     @ObservedObject var hotkeys: Shortcuts
     @ObservedObject var permissions: Permissions
+    @ObservedObject var updater: Updater
+    let update: () -> Void
     @State private var page = 0
     @State private var launch = SMAppService.mainApp.status == .enabled
     @State private var waiting: CaptureAction?
     @State private var monitor: Any?
     @State private var keyNote = ""
-    init(settings: Settings, hotkeys: Shortcuts, permissions: Permissions, startingPage: Int = 0) {
+    init(settings: Settings, hotkeys: Shortcuts, permissions: Permissions, updater: Updater,
+         update: @escaping () -> Void = {}, startingPage: Int = 0) {
         self.settings = settings
         self.hotkeys = hotkeys
         self.permissions = permissions
+        self.updater = updater
+        self.update = update
         _page = State(initialValue: startingPage)
     }
 
@@ -134,6 +139,20 @@ struct SettingsView: View {
                     ChoiceMenu(title: "Keep local history", choice: $settings.value.days, options: [1, 3, 7, 14, 30], compact: true) { $0 == 1 ? "1 day" : "\($0) days" }
                 }.help("Originals and edits expire together. Files you save outside history are kept separately.")
             }
+            PreferencesGroup(title: "Updates") {
+                SwitchLine(title: "Install updates automatically", icon: "arrow.down.circle",
+                           on: $updater.automatic).disabled(!updater.enabled)
+                    .help("Framewell installs an update when you quit or when your Mac is idle.")
+                PreferenceChoice(title: updateStatus, icon: "app.badge") {
+                    if updater.waiting != nil {
+                        Button(updater.actionTitle, action: update).buttonStyle(PrimaryStyle(height: 26))
+                            .disabled(updater.actionTitle == "Downloading…")
+                    } else if updater.enabled {
+                        Button(updater.phase == .checking ? "Checking…" : "Check now") { Task { await updater.check() } }
+                            .buttonStyle(SoftButtonStyle(height: 26)).disabled(updater.phase == .checking)
+                    }
+                }
+            }
             PreferencesGroup(title: "After a screenshot") {
                 SwitchLine(title: "Copy to clipboard", icon: "doc.on.doc", on: $settings.value.copy)
                 SwitchLine(title: "Show a draggable preview", icon: "rectangle.on.rectangle", on: $settings.value.preview)
@@ -168,6 +187,17 @@ struct SettingsView: View {
                     ChoiceMenu(title: "Timed capture delay", choice: $settings.value.timer, options: [3,5,10], compact: true) { "\($0) seconds" }
                 }
             }
+        }
+    }
+
+    private var updateStatus: String {
+        if !updater.enabled { return "Framewell \(updater.version). Local builds don’t update." }
+        switch updater.phase {
+        case .current: return "Framewell \(updater.version) is up to date"
+        case .available(let release), .downloading(let release): return "Framewell \(release.version) is available"
+        case .ready(let release): return "Framewell \(release.version) is ready to install"
+        case .failed(let reason): return reason
+        case .idle, .checking: return "Framewell \(updater.version)"
         }
     }
 
@@ -323,6 +353,9 @@ struct SettingsView: View {
             PreferencesGroup(title: "Your data", height: 60) {
                 privacyLine("internaldrive", "Local history", "Originals and edits stay on this Mac for \(settings.value.days == 1 ? "one day" : "\(settings.value.days) days"). Files you save elsewhere are kept separately.")
                 privacyLine("text.viewfinder", "On-device recognition", "Text and QR codes are read locally. Framewell has no cloud service and never uploads captures.")
+                if updater.enabled {
+                    privacyLine("arrow.down.circle", "Updates", "Framewell asks GitHub for the latest version at launch and once a day. The request doesn’t include captures or personal details.")
+                }
                 privacyLine("doc.on.clipboard", "Clipboard and saved files", "macOS and other apps can sync your clipboard and folders you choose. You control both in General.")
             }
         }

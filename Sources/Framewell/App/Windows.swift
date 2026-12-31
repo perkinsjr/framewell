@@ -19,6 +19,7 @@ final class WindowHub: NSObject, NSWindowDelegate {
     }
 
     func window(_ id: String) -> NSWindow? { windows[id] }
+    var isEmpty: Bool { windows.isEmpty }
 
     @discardableResult
     func show<V: View>(_ id: String, title: String, size: CGSize, minimum: CGSize? = nil,

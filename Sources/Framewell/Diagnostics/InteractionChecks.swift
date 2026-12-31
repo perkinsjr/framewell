@@ -81,6 +81,7 @@ extension Inspection {
 
         var selectedAction: CaptureAction?
         let panel = CapturePanel(settings: settings, hotkeys: Shortcuts(), navigation: CaptureNavigation(canRepeat: true),
+                                 updater: app.updater, banner: false,
                                  hasLast: true, hasSample: true, pinCount: 0, locked: false) {
             if case .capture(let action) = $0 { selectedAction = action }
         }
@@ -107,11 +108,11 @@ extension Inspection {
         try await click(CGPoint(x: 412, y: 168), in: recordingWindow)
         guard !settings.value.record.mic else { throw UserFailure("Microphone toggle did not turn off.") }
         log("Recording source and microphone switch hit tests passed with isolated preferences.")
-        let settingsWindow = try await checkWindow(SettingsView(settings: settings, hotkeys: Shortcuts(), permissions: Permissions()), size: SettingsView.size)
+        let settingsWindow = try await checkWindow(SettingsView(settings: settings, hotkeys: Shortcuts(), permissions: Permissions(), updater: app.updater), size: SettingsView.size)
         defer { settingsWindow.close() }
-        try await click(CGPoint(x: 226, y: 270), in: settingsWindow)
+        try await click(CGPoint(x: 226, y: 389), in: settingsWindow)
         guard settings.value.corner == .topLeft else { throw UserFailure("Corner control failed") }
-        try await click(CGPoint(x: 334, y: 328), in: settingsWindow)
+        try await click(CGPoint(x: 334, y: 447), in: settingsWindow)
         guard settings.value.corner == .bottomRight else { throw UserFailure("Corner reset failed") }
         log("Both preview-corner changes reached the settings model.")
         try await checkWelcome(settings)

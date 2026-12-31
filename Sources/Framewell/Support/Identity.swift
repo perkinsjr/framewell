@@ -60,7 +60,8 @@ struct FrameFan: View {
         }
     }
 
-    static func statusIcon() -> NSImage {
+    /// The badge is a dot in the template, so it follows the menu bar's color.
+    static func statusIcon(badge: Bool = false) -> NSImage {
         let size = CGSize(width: 23, height: 18)
         let image = NSImage(size: size, flipped: true) { rect in
             guard let c = NSGraphicsContext.current?.cgContext else { return false }
@@ -70,9 +71,17 @@ struct FrameFan: View {
                 c.addPath(frame)
                 c.strokePath()
             }
+            if badge {
+                let dot = CGRect(x: rect.maxX - 6, y: rect.maxY - 6, width: 6, height: 6)
+                c.setBlendMode(.clear)
+                c.fillEllipse(in: dot.insetBy(dx: -1.2, dy: -1.2))
+                c.setBlendMode(.normal)
+                c.setFillColor(NSColor.black.cgColor)
+                c.fillEllipse(in: dot)
+            }
             return true
         }
-        image.accessibilityDescription = "Framewell"
+        image.accessibilityDescription = badge ? "Framewell, update available" : "Framewell"
         image.isTemplate = true
         return image
     }

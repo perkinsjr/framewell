@@ -28,9 +28,9 @@ extension FramewellApp: NSMenuDelegate {
     }
 
     func normalStatus() {
-        status.button?.image = FrameFan.statusIcon()
+        status.button?.image = FrameFan.statusIcon(badge: updater.waiting != nil)
         status.button?.title = ""
-        status.button?.toolTip = "Framewell"
+        status.button?.toolTip = updater.waiting.map { "Framewell \($0.version) is available" } ?? "Framewell"
     }
 
     func recordStatus(_ seconds: TimeInterval) {
@@ -61,6 +61,12 @@ extension FramewellApp: NSMenuDelegate {
                 command.keyEquivalentModifierMask = flags
             }
             menu.addItem(command)
+        }
+        if let release = updater.waiting, recorder == nil, scroll == nil, pending == nil {
+            let title = !updater.canInstall ? "Download Framewell \(release.version)…"
+                : updater.isReady ? "Restart to Update to \(release.version)" : "Update to Framewell \(release.version)"
+            item(title, "arrow.down.circle") { [weak self] in self?.installUpdate() }
+            menu.addItem(.separator())
         }
         if let recorder {
             add(.recording, title: "Stop Recording", icon: "stop.fill")
@@ -103,6 +109,7 @@ extension FramewellApp: NSMenuDelegate {
         }
         menu.addItem(.separator())
         item(shortcuts.conflicts.isEmpty ? "Settings…" : "Settings… (Shortcut Conflict)", shortcuts.conflicts.isEmpty ? "gearshape" : "exclamationmark.triangle", ",") { [weak self] in self?.preferences() }
+        if updater.enabled { item("Check for Updates…", "arrow.clockwise") { [weak self] in self?.checkForUpdates() } }
         item("Welcome to Framewell", "questionmark.circle") { [weak self] in self?.welcome() }
         item("Quit Framewell", "power", "q") { NSApp.terminate(nil) }
     }
@@ -118,6 +125,7 @@ extension FramewellApp: NSMenuDelegate {
         }
         let app = add("Framewell")
         app.addItem(withTitle: "About Framewell", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        if updater.enabled { app.addItem(CommandItem(title: "Check for Updates…", icon: nil) { [weak self] in self?.checkForUpdates() }) }
         app.addItem(.separator())
         app.addItem(withTitle: "Settings…", action: #selector(preferences), keyEquivalent: ",").target = self
         app.addItem(withTitle: "Quit Framewell", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
@@ -217,11 +225,12 @@ extension FramewellApp: NSPopoverDelegate {
         let canRepeat = settings.lastArea != nil
         let navigation = CaptureNavigation(canRepeat: canRepeat)
         captureNavigation = navigation
-        let view = CapturePanel(settings: settings, hotkeys: shortcuts, navigation: navigation,
+        let banner = UpdateBanner.isVisible(updater)
+        let view = CapturePanel(settings: settings, hotkeys: shortcuts, navigation: navigation, updater: updater, banner: banner,
                                 hasLast: !library.items.isEmpty, hasSample: sampleProject != nil,
                                 pinCount: pins.count, locked: pins.hasLocked) { [weak self] in self?.runPanelCommand($0) }
         let host = NSHostingController(rootView: view.tint(.brand))
-        host.preferredContentSize = CapturePanel.size(canRepeat: canRepeat)
+        host.preferredContentSize = CapturePanel.size(canRepeat: canRepeat, banner: banner)
         capturePopover.contentViewController = host
         capturePopover.contentSize = host.preferredContentSize
         capturePopover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
@@ -238,6 +247,7 @@ extension FramewellApp: NSPopoverDelegate {
         status.button?.highlight(false)
         captureNavigation = nil
         capturePopover.contentViewController = nil
+        updater.acknowledge()
     }
 
     func handlePanelKey(_ event: NSEvent) -> Bool {
@@ -260,6 +270,9 @@ extension FramewellApp: NSPopoverDelegate {
         switch command {
         case .capture(let action): performAction(action)
         case .settings: preferences()
+        case .update: installUpdate()
+        case .releaseNotes: updater.showNotes()
+        case .checkUpdates: checkForUpdates()
         case .welcome: welcome()
         case .example: trySample()
         case .open: openFile()

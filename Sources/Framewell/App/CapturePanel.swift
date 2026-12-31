@@ -3,6 +3,7 @@ import SwiftUI
 enum QuickCommand {
     case capture(CaptureAction)
     case open, clipboard, example, welcome, settings, edit, preview, unlock, closePins, quit
+    case update, releaseNotes, checkUpdates
 }
 
 /// Arrow navigation is scoped to the popover. The standard menu remains
@@ -26,6 +27,9 @@ struct CapturePanel: View {
     @ObservedObject var settings: Settings
     @ObservedObject var hotkeys: Shortcuts
     @ObservedObject var navigation: CaptureNavigation
+    let updater: Updater
+    /// Fixed while the panel is open, because the popover doesn't resize.
+    let banner: Bool
     let hasLast: Bool
     let hasSample: Bool
     let pinCount: Int
@@ -33,8 +37,8 @@ struct CapturePanel: View {
     let perform: (QuickCommand) -> Void
     private var repeatAvailable: Bool { navigation.actions.contains(.repeatArea) }
 
-    static func size(canRepeat: Bool) -> CGSize {
-        CGSize(width: 312, height: canRepeat ? 404 : 372)
+    static func size(canRepeat: Bool, banner: Bool = false) -> CGSize {
+        CGSize(width: 312, height: (canRepeat ? 404 : 372) + (banner ? UpdateBanner.height : 0))
     }
 
     var body: some View {
@@ -45,6 +49,7 @@ struct CapturePanel: View {
                 ToolIcon(hotkeys.conflicts.isEmpty ? "gearshape" : "exclamationmark.triangle", "Settings…") { perform(.settings) }
                 more
             }.padding(.leading, 8).frame(height: 44)
+            if banner { UpdateBanner(updater: updater, perform: perform) }
             ForEach(navigation.actions) { action in
                 if action == .scroll || action == .history {
                     Hairline().padding(.horizontal, 8).frame(height: 11)
@@ -63,7 +68,7 @@ struct CapturePanel: View {
                 footer("Open…", "folder", .open)
             }.frame(height: 44)
         }.padding(.horizontal, 8)
-            .frame(width: Self.size(canRepeat: repeatAvailable).width, height: Self.size(canRepeat: repeatAvailable).height)
+            .frame(width: Self.size(canRepeat: repeatAvailable).width, height: Self.size(canRepeat: repeatAvailable, banner: banner).height)
             .foregroundStyle(Color.ink).background(Color.panel)
     }
 
@@ -76,6 +81,7 @@ struct CapturePanel: View {
             }
             Divider()
             if hasSample { Button("Try Sample Video", systemImage: "play.rectangle") { perform(.example) } }
+            if updater.enabled { Button("Check for Updates…", systemImage: "arrow.clockwise") { perform(.checkUpdates) } }
             Button("Welcome to Framewell", systemImage: "questionmark.circle") { perform(.welcome) }
             Divider()
             Button("Quit Framewell", systemImage: "power") { perform(.quit) }

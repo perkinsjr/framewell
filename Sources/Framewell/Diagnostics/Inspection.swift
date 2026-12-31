@@ -105,6 +105,7 @@ enum Inspection {
         let settings = Settings(store: swatch)
         let perms = Permissions()
         let shortcuts = Shortcuts()
+        let updater = try await sampleUpdater(swatch)
         try await snapshot(HistoryView(library: library, settings: settings, actions: noActions, capture: {}, record: {}, open: {}, preferences: {}),
                            "History-Empty", HistoryView.size.width, HistoryView.size.height, folder)
         let size = CGSize(width: 1440, height: 900)
@@ -114,9 +115,15 @@ enum Inspection {
             let size = CapturePanel.size(canRepeat: canRepeat)
             let nav = CaptureNavigation(canRepeat: canRepeat)
             if canRepeat { nav.selected = .area }
-            let menu = CapturePanel(settings: settings, hotkeys: shortcuts, navigation: nav,
+            let menu = CapturePanel(settings: settings, hotkeys: shortcuts, navigation: nav, updater: updater, banner: false,
                                     hasLast: canRepeat, hasSample: true, pinCount: 0, locked: false, perform: { _ in })
             try await snapshot(menu, canRepeat ? "Menu" : "Menu-First", size.width, size.height, folder, dark: !canRepeat)
+        }
+        let updateSize = CapturePanel.size(canRepeat: true, banner: true)
+        for dark in [false, true] {
+            let menu = CapturePanel(settings: settings, hotkeys: shortcuts, navigation: CaptureNavigation(canRepeat: true), updater: updater, banner: true,
+                                    hasLast: true, hasSample: true, pinCount: 0, locked: false, perform: { _ in })
+            try await snapshot(menu, dark ? "Menu-Update-Dark" : "Menu-Update", updateSize.width, updateSize.height, folder, dark: dark)
         }
         let page = try SamplePages.order()
         let (item, _) = try library.files.saveImage(page, kind: .window, title: "Order 20418")
@@ -153,14 +160,14 @@ enum Inspection {
         settings.value.record.macAudio = true
         try await snapshot(RecordSetup(settings: settings, choose: {}, cancel: {}), "Record-Dark", RecordSetup.size.width, RecordSetup.size.height, folder, dark: true)
         settings.value.record = RecordingOptions()
-        try await snapshot(SettingsView(settings: settings, hotkeys: shortcuts, permissions: perms), "Settings", SettingsView.size.width, SettingsView.size.height, folder)
+        try await snapshot(SettingsView(settings: settings, hotkeys: shortcuts, permissions: perms, updater: updater), "Settings", SettingsView.size.width, SettingsView.size.height, folder)
         for (page, name) in [(1, "Shortcuts"), (2, "Recording-Settings"), (3, "Privacy")] {
-            try await snapshot(SettingsView(settings: settings, hotkeys: shortcuts, permissions: perms, startingPage: page), name, SettingsView.size.width, SettingsView.size.height, folder, dark: page == 2)
+            try await snapshot(SettingsView(settings: settings, hotkeys: shortcuts, permissions: perms, updater: updater, startingPage: page), name, SettingsView.size.width, SettingsView.size.height, folder, dark: page == 2)
         }
         if screens == nil || screens?.contains("Settings-Compact") == true {
             settings.value.corner = .topLeft
             settings.value.autoSave = true
-            try await snapshot(SettingsView(settings: settings, hotkeys: shortcuts, permissions: perms), "Settings-Compact", 488, 460, folder, dark: true)
+            try await snapshot(SettingsView(settings: settings, hotkeys: shortcuts, permissions: perms, updater: updater), "Settings-Compact", 488, 460, folder, dark: true)
             settings.value = Preferences()
         }
         try await snapshot(CapturePreview(item: item, thumbnail: page.ns, source: library.files.source(item), actions: noActions, close: {}, hover: { _ in }),
@@ -293,6 +300,19 @@ enum Inspection {
         let recognized = try await Task.detached { try Bitmap.text(in: sample) }.value
         guard recognized.localizedCaseInsensitiveContains("Project") else { throw UserFailure("OCR didn't find project heading.") }
         log("Private pasteboard includes PNG and TIFF. Vision read \(recognized.count) characters.")
+    }
+
+    /// An updater that has found a release, without a network request.
+    private static func sampleUpdater(_ store: UserDefaults) async throws -> Updater {
+        let release = Data("""
+        {"tag_name": "v9.0.0", "html_url": "https://example.com", "assets": [
+          {"name": "Framewell.zip", "browser_download_url": "https://example.com/Framewell.zip", "digest": "sha256:0"}]}
+        """.utf8)
+        store.set(false, forKey: "AutomaticUpdates")
+        let package = UpdatePackage(installed: Bundle.main.bundleURL, team: "", workspace: URL.temporaryDirectory.appending(path: "Framewell-no-update"))
+        let updater = Updater(store: store, package: package) { _ in release }
+        await updater.check()
+        return updater
     }
 
     static let noActions = CaptureActions(edit: { _ in }, copy: { _ in }, save: { _ in }, pin: { _ in }, text: { _ in }, remove: { _ in })

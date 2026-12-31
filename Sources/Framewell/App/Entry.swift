@@ -20,6 +20,7 @@ final class FramewellApp: NSObject, NSApplicationDelegate {
     let permissions = Permissions()
     let shortcuts = Shortcuts()
     let library: Library
+    let updater: Updater
     let hub = WindowHub()
     let selector = Selector()
     let previews = PreviewPresenter()
@@ -49,6 +50,7 @@ final class FramewellApp: NSObject, NSApplicationDelegate {
     init(settings: Settings, library: Library, screenshotPasteboard: NSPasteboard) {
         self.settings = settings
         self.library = library
+        updater = Updater(store: settings.store)
         self.screenshotPasteboard = screenshotPasteboard
         super.init()
     }
@@ -72,8 +74,10 @@ final class FramewellApp: NSObject, NSApplicationDelegate {
         do { try library.load(days: settings.value.days) } catch { showError(error, title: "Couldn't open capture history") }
         restoreInterruptedRecordings()
         pruneTimer = Timer.scheduledTimer(withTimeInterval: 900, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.prune() }
+            Task { @MainActor in self?.prune(); self?.updateIfIdle() }
         }
+        updater.changed = { [weak self] in self?.updateChanged() }
+        updater.start()
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(prune), name: NSWorkspace.didWakeNotification, object: nil)
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] in self?.key($0) == true ? nil : $0 }
         if !fileOpened && !settings.store.bool(forKey: "WelcomeShown") {
@@ -84,6 +88,35 @@ final class FramewellApp: NSObject, NSApplicationDelegate {
     @objc func prune() {
         do { try library.prune(days: settings.value.days) }
         catch { notices.show("Couldn’t clean up history", icon: "exclamationmark.triangle") }
+    }
+
+    private func updateChanged() {
+        if recorder == nil { normalStatus() }
+        if case .failed(let reason) = updater.phase, hub.window("settings") == nil {
+            notices.show(reason, icon: "exclamationmark.triangle", seconds: 5)
+        }
+    }
+
+    /// Restart into a downloaded update when nobody would notice.
+    private func updateIfIdle() {
+        updater.checkIfDue()
+        guard updater.isReady, updater.automatic, updater.canInstall, hub.isEmpty, pins.count == 0,
+              recorder == nil, scroll == nil, pending == nil, previews.capture == nil, !capturePopover.isShown,
+              NSApp.modalWindow == nil,
+              CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!) > 600 else { return }
+        updater.restart()
+    }
+
+    func installUpdate() {
+        if updater.canInstall, !updater.isReady, let release = updater.waiting {
+            notices.show("Downloading Framewell \(release.version). It will restart when ready.", icon: "arrow.down.circle.fill", seconds: 4)
+        }
+        updater.update()
+    }
+
+    func checkForUpdates() {
+        openPreferences(page: 0)
+        Task { await updater.check() }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -104,10 +137,12 @@ final class FramewellApp: NSObject, NSApplicationDelegate {
         if let recorder {
             recorder.stop()
             notices.show("Finishing the recording before quitting", icon: "record.circle")
+            updater.quitCanceled()
             return .terminateCancel
         }
         if studios.values.contains(where: { $0.isExporting || $0.importing }) || !savingProjects.isEmpty || pending != nil {
             notices.show("Finish or cancel the current operation before quitting", icon: "film")
+            updater.quitCanceled()
             return .terminateCancel
         }
         return .terminateNow
@@ -121,6 +156,7 @@ final class FramewellApp: NSObject, NSApplicationDelegate {
         studios.values.forEach { $0.close() }
         models.values.forEach { $0.close() }
         NSWorkspace.shared.notificationCenter.removeObserver(self)
+        updater.finish()
     }
 
     @objc func welcome() {
@@ -144,11 +180,14 @@ final class FramewellApp: NSObject, NSApplicationDelegate {
                     }, pasteboard: screenshotPasteboard)
         }
     }
-    @objc func preferences() {
+    @objc func preferences() { openPreferences(page: shortcuts.conflicts.isEmpty ? 0 : 1) }
+
+    func openPreferences(page: Int) {
         dismissCapturePanel()
         permissions.refresh()
         hub.show("settings", title: "Framewell Settings", size: SettingsView.size, minimum: .init(width: 488, height: 460)) {
-            SettingsView(settings: settings, hotkeys: shortcuts, permissions: permissions, startingPage: shortcuts.conflicts.isEmpty ? 0 : 1)
+            SettingsView(settings: settings, hotkeys: shortcuts, permissions: permissions, updater: updater,
+                         update: { [weak self] in self?.installUpdate() }, startingPage: page)
         }
     }
 

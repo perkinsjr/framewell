@@ -17,6 +17,12 @@ Framewell 1.4.0 is signed with Developer ID and notarized by Apple.
 3. Open Framewell from Applications. Look for the overlapping frames in the menu bar. There is no Dock icon.
 4. On the [welcome screen](Docs/Previews/Installed-Welcome.png), drag or resize the selection on the sample and choose **Copy** or **Edit**. Choose **Try sample** for the video editor. Both work before you grant screen recording access.
 
+### Updates
+
+Framewell looks for a new version when it opens and once a day. It downloads an update in the background and installs it when you quit or when your Mac is idle. A dot on the menu bar icon means an update is waiting. Click the icon and choose **Restart** to install it right away.
+
+To decide each time, turn off **Settings → General → Install updates automatically**. The dot still appears, and **Update** downloads, installs and reopens Framewell in one step. Versions up to 1.4.0 don’t have the updater, so replace those by hand once.
+
 If you’re upgrading from an earlier signature, macOS may ask you to allow screen recording again.
 
 ## Start in the menu bar
@@ -127,10 +133,12 @@ With your Apple Developer account signed in to Xcode, run `Tools/release.sh subm
 
 After Apple accepts the build, run `Tools/release.sh finish <archive>` with the archive path printed in the first step. It verifies both signatures, checks the stapled ticket and runs Gatekeeper against the unpacked app. The public artifacts are `dist/public/Framewell.zip` and `dist/public/Framewell.zip.sha256`. See [the website guide](Site/README.md) for updating the download.
 
+Publishing the GitHub release also sends it to everyone with automatic updates. The app reads the latest release, so the tag must be `v` followed by `CFBundleShortVersionString`, and the ZIP must be named `Framewell.zip`. It only installs a build signed by the same Developer ID team. Drafts and prereleases are ignored.
+
 To make a disk image with a local Developer ID Application certificate, set `SIGN_IDENTITY` and `NOTARY_PROFILE` and run `Tools/package.sh`. Without these values the disk image is for local testing only.
 
 The [app icon](Tools/Icon.swift), [frame outlines](Sources/Framewell/Support/Identity.swift) and [canvas patterns](Sources/Framewell/Support/Style.swift) are drawn locally. The bundle includes an editable sample project, a sample screenshot and the original backgrounds for older projects.
 
 ## Privacy and support
 
-Framewell never sends your captures to a server. If you [open an issue](https://github.com/perkinsjr/framewell/issues/new), include your macOS version, Framewell version and steps to reproduce the problem. Remove private information from any attached screenshot or recording before sharing it.
+Framewell never sends your captures to a server. The update check asks GitHub for the latest version and doesn’t include captures or personal details. If you [open an issue](https://github.com/perkinsjr/framewell/issues/new), include your macOS version, Framewell version and steps to reproduce the problem. Remove private information from any attached screenshot or recording before sharing it.
