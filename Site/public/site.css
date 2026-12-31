@@ -144,7 +144,7 @@ figcaption { margin-top: 14px; font-weight: 500; }
 .stay .w { max-width: 1120px; height: 600px; }
 .stay img { border-radius: 12px; box-shadow: 0 0 0 1px #0000002b, 0 18px 60px -10px #00000040; }
 .end { padding: 170px 0 150px; text-align: center; }
-.end h2 { max-width: none; font-size: clamp(56px, 11vw, 160px); letter-spacing: -.055em; }
+.end h2 { max-width: none; font-size: clamp(52px, 10vw, 144px); letter-spacing: -.055em; }
 .end .btn { margin: 40px 0 18px; }
 .end p { color: var(--muted); font-size: 16px; }
 footer { display: flex; gap: 26px; padding: 26px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
